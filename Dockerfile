@@ -12,7 +12,7 @@ FROM oven/bun:1.4.5-alpine AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-RUN bun run db:build && bun run ui:build && bun run build
+RUN bun run ui:build && bun run build
 
 # Stage 3: Production image
 FROM oven/bun:1.4.5-alpine AS runner
@@ -28,6 +28,8 @@ COPY --from=builder --chown=appuser:appgroup /app/packages/web/public ./packages
 COPY --from=builder --chown=appuser:appgroup /app/package.json ./
 
 ENV NODE_ENV=production
+ENV PORT=3001
+ENV HOSTNAME=0.0.0.0
 EXPOSE 3001
 
 HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \

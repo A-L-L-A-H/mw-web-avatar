@@ -28,7 +28,7 @@ export interface RadarObservation {
   port: number;
   rxBytes: number;
   txBytes: number;
-  signalType: 'dns' | 'connection' | 'dhcp' | 'mikrotik-syslog';
+  signalType: "dns" | "connection" | "dhcp" | "mikrotik-syslog";
   router: string;
 }
 
@@ -52,7 +52,7 @@ export interface RadarClassificationResult {
   normalized: string;
   category: string;
   matchedRule: string;
-  confidence: 'high' | 'low';
+  confidence: "high" | "low";
   note: string;
 }
 
@@ -80,76 +80,76 @@ export interface RadarIngestResult {
   warnings: string[];
 }
 
-export const RADAR_VERSION = '0.1.0';
+export const RADAR_VERSION = "0.1.0";
 
 const DOMAIN_RULES: ReadonlyArray<{ suffix: string; category: string }> = [
   // Streaming
-  { suffix: 'youtube.com', category: 'Streaming' },
-  { suffix: 'googlevideo.com', category: 'Streaming' },
-  { suffix: 'ytimg.com', category: 'Streaming' },
-  { suffix: 'netflix.com', category: 'Streaming' },
-  { suffix: 'nflxvideo.net', category: 'Streaming' },
-  { suffix: 'spotify.com', category: 'Streaming' },
-  { suffix: 'scdn.co', category: 'Streaming' },
-  { suffix: 'twitch.tv', category: 'Streaming' },
-  { suffix: 'vimeo.com', category: 'Streaming' },
-  { suffix: 'vidio.com', category: 'Streaming' },
+  { suffix: "youtube.com", category: "Streaming" },
+  { suffix: "googlevideo.com", category: "Streaming" },
+  { suffix: "ytimg.com", category: "Streaming" },
+  { suffix: "netflix.com", category: "Streaming" },
+  { suffix: "nflxvideo.net", category: "Streaming" },
+  { suffix: "spotify.com", category: "Streaming" },
+  { suffix: "scdn.co", category: "Streaming" },
+  { suffix: "twitch.tv", category: "Streaming" },
+  { suffix: "vimeo.com", category: "Streaming" },
+  { suffix: "vidio.com", category: "Streaming" },
   // Social
-  { suffix: 'instagram.com', category: 'Social' },
-  { suffix: 'cdninstagram.com', category: 'Social' },
-  { suffix: 'tiktok.com', category: 'Social' },
-  { suffix: 'tiktokcdn.com', category: 'Social' },
-  { suffix: 'x.com', category: 'Social' },
-  { suffix: 'twitter.com', category: 'Social' },
-  { suffix: 'facebook.com', category: 'Social' },
-  { suffix: 'fbcdn.net', category: 'Social' },
-  { suffix: 'reddit.com', category: 'Social' },
-  { suffix: 'linkedin.com', category: 'Social' },
+  { suffix: "instagram.com", category: "Social" },
+  { suffix: "cdninstagram.com", category: "Social" },
+  { suffix: "tiktok.com", category: "Social" },
+  { suffix: "tiktokcdn.com", category: "Social" },
+  { suffix: "x.com", category: "Social" },
+  { suffix: "twitter.com", category: "Social" },
+  { suffix: "facebook.com", category: "Social" },
+  { suffix: "fbcdn.net", category: "Social" },
+  { suffix: "reddit.com", category: "Social" },
+  { suffix: "linkedin.com", category: "Social" },
   // Messaging
-  { suffix: 'whatsapp.net', category: 'Messaging' },
-  { suffix: 'whatsapp.com', category: 'Messaging' },
-  { suffix: 'telegram.org', category: 'Messaging' },
-  { suffix: 'discord.com', category: 'Messaging' },
-  { suffix: 'discordapp.com', category: 'Messaging' },
-  { suffix: 'slack.com', category: 'Messaging' },
-  { suffix: 'zoom.us', category: 'Messaging' },
-  { suffix: 'meet.google.com', category: 'Messaging' },
+  { suffix: "whatsapp.net", category: "Messaging" },
+  { suffix: "whatsapp.com", category: "Messaging" },
+  { suffix: "telegram.org", category: "Messaging" },
+  { suffix: "discord.com", category: "Messaging" },
+  { suffix: "discordapp.com", category: "Messaging" },
+  { suffix: "slack.com", category: "Messaging" },
+  { suffix: "zoom.us", category: "Messaging" },
+  { suffix: "meet.google.com", category: "Messaging" },
   // Dev & Cloud
-  { suffix: 'github.com', category: 'Dev & Cloud' },
-  { suffix: 'githubusercontent.com', category: 'Dev & Cloud' },
-  { suffix: 'gitlab.com', category: 'Dev & Cloud' },
-  { suffix: 'npmjs.org', category: 'Dev & Cloud' },
-  { suffix: 'golang.org', category: 'Dev & Cloud' },
-  { suffix: 'go.dev', category: 'Dev & Cloud' },
-  { suffix: 'docker.io', category: 'Dev & Cloud' },
-  { suffix: 'docker.com', category: 'Dev & Cloud' },
-  { suffix: 'cloudflare.com', category: 'Dev & Cloud' },
-  { suffix: 'amazonaws.com', category: 'Dev & Cloud' },
-  { suffix: 'googleapis.com', category: 'Dev & Cloud' },
-  { suffix: 'vercel.com', category: 'Dev & Cloud' },
-  { suffix: 'mikrotik.com', category: 'Dev & Cloud' },
+  { suffix: "github.com", category: "Dev & Cloud" },
+  { suffix: "githubusercontent.com", category: "Dev & Cloud" },
+  { suffix: "gitlab.com", category: "Dev & Cloud" },
+  { suffix: "npmjs.org", category: "Dev & Cloud" },
+  { suffix: "golang.org", category: "Dev & Cloud" },
+  { suffix: "go.dev", category: "Dev & Cloud" },
+  { suffix: "docker.io", category: "Dev & Cloud" },
+  { suffix: "docker.com", category: "Dev & Cloud" },
+  { suffix: "cloudflare.com", category: "Dev & Cloud" },
+  { suffix: "amazonaws.com", category: "Dev & Cloud" },
+  { suffix: "googleapis.com", category: "Dev & Cloud" },
+  { suffix: "vercel.com", category: "Dev & Cloud" },
+  { suffix: "mikrotik.com", category: "Dev & Cloud" },
   // Productivity
-  { suffix: 'docs.google.com', category: 'Productivity' },
-  { suffix: 'drive.google.com', category: 'Productivity' },
-  { suffix: 'mail.google.com', category: 'Productivity' },
-  { suffix: 'notion.so', category: 'Productivity' },
-  { suffix: 'figma.com', category: 'Productivity' },
-  { suffix: 'office.com', category: 'Productivity' },
-  { suffix: 'linear.app', category: 'Productivity' },
+  { suffix: "docs.google.com", category: "Productivity" },
+  { suffix: "drive.google.com", category: "Productivity" },
+  { suffix: "mail.google.com", category: "Productivity" },
+  { suffix: "notion.so", category: "Productivity" },
+  { suffix: "figma.com", category: "Productivity" },
+  { suffix: "office.com", category: "Productivity" },
+  { suffix: "linear.app", category: "Productivity" },
   // Gaming
-  { suffix: 'steampowered.com', category: 'Gaming' },
-  { suffix: 'steamcontent.com', category: 'Gaming' },
-  { suffix: 'riotgames.com', category: 'Gaming' },
-  { suffix: 'epicgames.com', category: 'Gaming' },
-  { suffix: 'roblox.com', category: 'Gaming' },
+  { suffix: "steampowered.com", category: "Gaming" },
+  { suffix: "steamcontent.com", category: "Gaming" },
+  { suffix: "riotgames.com", category: "Gaming" },
+  { suffix: "epicgames.com", category: "Gaming" },
+  { suffix: "roblox.com", category: "Gaming" },
   // Telemetry & Ads
-  { suffix: 'doubleclick.net', category: 'Telemetry & Ads' },
-  { suffix: 'googlesyndication.com', category: 'Telemetry & Ads' },
-  { suffix: 'google-analytics.com', category: 'Telemetry & Ads' },
-  { suffix: 'telemetry.mozilla.org', category: 'Telemetry & Ads' },
-  { suffix: 'metrics.icloud.com', category: 'Telemetry & Ads' },
-  { suffix: 'events.data.microsoft.com', category: 'Telemetry & Ads' },
-  { suffix: 'ads-twitter.com', category: 'Telemetry & Ads' },
+  { suffix: "doubleclick.net", category: "Telemetry & Ads" },
+  { suffix: "googlesyndication.com", category: "Telemetry & Ads" },
+  { suffix: "google-analytics.com", category: "Telemetry & Ads" },
+  { suffix: "telemetry.mozilla.org", category: "Telemetry & Ads" },
+  { suffix: "metrics.icloud.com", category: "Telemetry & Ads" },
+  { suffix: "events.data.microsoft.com", category: "Telemetry & Ads" },
+  { suffix: "ads-twitter.com", category: "Telemetry & Ads" },
 ];
 
 export const SAMPLE_MIKROTIK_LOG = `dhcp,info defconf assigned 192.168.88.64 for E4:8D:8C:22:19:01 mikrotik-bench-pc
@@ -160,15 +160,15 @@ dns,packet query from 192.168.88.64: #4410 api.github.com. A
 
 export function normalizeDomain(raw: string): string {
   let d = raw.trim().toLowerCase();
-  d = d.replace(/^https?:\/\//, '');
+  d = d.replace(/^https?:\/\//, "");
   const cut = d.search(/[/?#]/);
   if (cut >= 0) d = d.slice(0, cut);
-  const portCut = d.indexOf(':');
+  const portCut = d.indexOf(":");
   if (portCut >= 0) d = d.slice(0, portCut);
   let start = 0;
-  while (start < d.length && d[start] === '.') start += 1;
+  while (start < d.length && d[start] === ".") start += 1;
   let end = d.length;
-  while (end > start && d[end - 1] === '.') end -= 1;
+  while (end > start && d[end - 1] === ".") end -= 1;
   return d.slice(start, end);
 }
 
@@ -177,27 +177,27 @@ export function classifyDomain(rawDomain: string): RadarClassificationResult {
   if (!normalized) {
     return {
       domain: rawDomain,
-      normalized: '',
-      category: 'Unclassified',
-      matchedRule: 'none',
-      confidence: 'low',
-      note: 'Empty domain signal.',
+      normalized: "",
+      category: "Unclassified",
+      matchedRule: "none",
+      confidence: "low",
+      note: "Empty domain signal.",
     };
   }
 
   if (
-    normalized.endsWith('.local') ||
-    normalized.endsWith('.lan') ||
-    normalized.endsWith('.internal') ||
-    normalized === 'router.lan'
+    normalized.endsWith(".local") ||
+    normalized.endsWith(".lan") ||
+    normalized.endsWith(".internal") ||
+    normalized === "router.lan"
   ) {
     return {
       domain: rawDomain,
       normalized,
-      category: 'Local Network',
-      matchedRule: '*.local / *.lan',
-      confidence: 'high',
-      note: 'Local LAN hostname observed via DNS/DHCP metadata.',
+      category: "Local Network",
+      matchedRule: "*.local / *.lan",
+      confidence: "high",
+      note: "Local LAN hostname observed via DNS/DHCP metadata.",
     };
   }
 
@@ -208,8 +208,8 @@ export function classifyDomain(rawDomain: string): RadarClassificationResult {
         normalized,
         category: rule.category,
         matchedRule: `*.${rule.suffix}`,
-        confidence: 'high',
-        note: 'Classified from observable domain metadata only; HTTPS traffic is never decrypted.',
+        confidence: "high",
+        note: "Classified from observable domain metadata only; HTTPS traffic is never decrypted.",
       };
     }
   }
@@ -217,19 +217,19 @@ export function classifyDomain(rawDomain: string): RadarClassificationResult {
   return {
     domain: rawDomain,
     normalized,
-    category: 'Unclassified',
-    matchedRule: 'fallback',
-    confidence: 'low',
-    note: 'No built-in domain signature matched; recorded as observable metadata.',
+    category: "Unclassified",
+    matchedRule: "fallback",
+    confidence: "low",
+    note: "No built-in domain signature matched; recorded as observable metadata.",
   };
 }
 
 export function deviceIdFromIp(ip: string): string {
-  return `dev-${ip.trim().replace(/[.:]/g, '-')}`;
+  return `dev-${ip.trim().replace(/[.:]/g, "-")}`;
 }
 
 function isValidIpv4(ip: string): boolean {
-  const parts = ip.split('.');
+  const parts = ip.split(".");
   if (parts.length !== 4) return false;
   return parts.every((part) => {
     if (!/^\d{1,3}$/.test(part)) return false;
@@ -251,7 +251,7 @@ const RE_FIREWALL_FLOW =
   /([0-9]{1,3}(?:\.[0-9]{1,3}){3}):\d+->([0-9]{1,3}(?:\.[0-9]{1,3}){3}):(\d+)/;
 
 function matchFirewall(
-  line: string
+  line: string,
 ): { protocol: string; srcIp: string; dstIp: string; dstPort: number } | null {
   const protoMatch = RE_FIREWALL_PROTO.exec(line);
   if (!protoMatch || protoMatch.index === undefined) return null;
@@ -266,25 +266,32 @@ function matchFirewall(
   };
 }
 
-function extractBytes(line: string, defaultRx: number, defaultTx: number): [number, number] {
+function extractBytes(
+  line: string,
+  defaultRx: number,
+  defaultTx: number,
+): [number, number] {
   const rxMatch = line.match(RE_KV_RX);
   const txMatch = line.match(RE_KV_TX);
   const rx = rxMatch ? Math.max(0, Number.parseInt(rxMatch[1], 10)) : defaultRx;
   const tx = txMatch ? Math.max(0, Number.parseInt(txMatch[1], 10)) : defaultTx;
-  return [Number.isFinite(rx) ? rx : defaultRx, Number.isFinite(tx) ? tx : defaultTx];
+  return [
+    Number.isFinite(rx) ? rx : defaultRx,
+    Number.isFinite(tx) ? tx : defaultTx,
+  ];
 }
 
 export function parseMikrotikLines(
   rawLog: string,
-  routerName = 'mikrotik-core',
-  now = new Date()
+  routerName = "mikrotik-core",
+  now = new Date(),
 ): {
   devices: RadarDevice[];
   observations: RadarObservation[];
   skipped: number;
   warnings: string[];
 } {
-  const router = routerName.trim() || 'mikrotik-core';
+  const router = routerName.trim() || "mikrotik-core";
   const devices: RadarDevice[] = [];
   const observations: RadarObservation[] = [];
   const warnings: string[] = [];
@@ -293,13 +300,13 @@ export function parseMikrotikLines(
   const lines = rawLog.split(/\r?\n/);
   lines.forEach((rawLine, idx) => {
     const line = rawLine.trim();
-    if (!line || line.startsWith('#')) return;
+    if (!line || line.startsWith("#")) return;
 
     const dhcpMatch = line.match(RE_DHCP);
     if (dhcpMatch) {
       const ip = dhcpMatch[1];
       const mac = dhcpMatch[2].toUpperCase();
-      const hostname = (dhcpMatch[3] || '').trim();
+      const hostname = (dhcpMatch[3] || "").trim();
       if (!isValidIpv4(ip)) {
         skipped++;
         return;
@@ -310,13 +317,13 @@ export function parseMikrotikLines(
         mac,
         hostname,
         label: hostname || `Device ${ip}`,
-        owner: 'Unassigned',
-        group: 'LAN',
-        interface: 'bridge-local',
+        owner: "Unassigned",
+        group: "LAN",
+        interface: "bridge-local",
         rxBytes: 0,
         txBytes: 0,
         queryCount: 0,
-        topCategory: 'Unclassified',
+        topCategory: "Unclassified",
         lastSeen: now.toISOString(),
         routerSource: router,
       });
@@ -342,11 +349,11 @@ export function parseMikrotikLines(
         domain,
         category: cls.category,
         matchedRule: cls.matchedRule,
-        protocol: 'DNS',
+        protocol: "DNS",
         port: 53,
         rxBytes,
         txBytes,
-        signalType: 'dns',
+        signalType: "dns",
         router,
       });
       return;
@@ -364,7 +371,7 @@ export function parseMikrotikLines(
       }
       const cls = classifyDomain(domain);
       const [rxBytes, txBytes] = extractBytes(line, 320_000, 48_000);
-      const protocol = fwMatch ? fwMatch.protocol : 'HTTPS';
+      const protocol = fwMatch ? fwMatch.protocol : "HTTPS";
       const port = fwMatch ? fwMatch.dstPort || 443 : 443;
       observations.push({
         id: `obs-${now.getTime()}-${idx + 1}`,
@@ -379,7 +386,7 @@ export function parseMikrotikLines(
         port,
         rxBytes,
         txBytes,
-        signalType: 'mikrotik-syslog',
+        signalType: "mikrotik-syslog",
         router,
       });
       return;
@@ -399,27 +406,33 @@ export function parseMikrotikLines(
         deviceId: deviceIdFromIp(srcIp),
         deviceLabel: srcIp,
         domain: dstIp,
-        category: 'Unclassified',
-        matchedRule: 'ip-metadata',
+        category: "Unclassified",
+        matchedRule: "ip-metadata",
         protocol,
         port,
         rxBytes,
         txBytes,
-        signalType: 'connection',
+        signalType: "connection",
         router,
       });
       return;
     }
 
-    const csvParts = line.split(',');
+    const csvParts = line.split(",");
     if (csvParts.length >= 2) {
       const ip = csvParts[0].trim();
       const domain = normalizeDomain(csvParts[1]);
-      if (isValidIpv4(ip) && domain && domain.includes('.')) {
-        const rxParsed = csvParts[2] ? Number.parseInt(csvParts[2].trim(), 10) : 128_000;
-        const txParsed = csvParts[3] ? Number.parseInt(csvParts[3].trim(), 10) : 24_000;
-        const rxBytes = Number.isFinite(rxParsed) && rxParsed >= 0 ? rxParsed : 128_000;
-        const txBytes = Number.isFinite(txParsed) && txParsed >= 0 ? txParsed : 24_000;
+      if (isValidIpv4(ip) && domain && domain.includes(".")) {
+        const rxParsed = csvParts[2]
+          ? Number.parseInt(csvParts[2].trim(), 10)
+          : 128_000;
+        const txParsed = csvParts[3]
+          ? Number.parseInt(csvParts[3].trim(), 10)
+          : 24_000;
+        const rxBytes =
+          Number.isFinite(rxParsed) && rxParsed >= 0 ? rxParsed : 128_000;
+        const txBytes =
+          Number.isFinite(txParsed) && txParsed >= 0 ? txParsed : 24_000;
         const cls = classifyDomain(domain);
         observations.push({
           id: `obs-${now.getTime()}-${idx + 1}`,
@@ -430,11 +443,11 @@ export function parseMikrotikLines(
           domain,
           category: cls.category,
           matchedRule: cls.matchedRule,
-          protocol: 'DNS',
+          protocol: "DNS",
           port: 53,
           rxBytes,
           txBytes,
-          signalType: 'dns',
+          signalType: "dns",
           router,
         });
         return;
@@ -443,7 +456,9 @@ export function parseMikrotikLines(
 
     skipped++;
     if (warnings.length < 5) {
-      warnings.push(`Line ${idx + 1} did not match MikroTik DNS/DHCP/firewall or CSV syntax.`);
+      warnings.push(
+        `Line ${idx + 1} did not match MikroTik DNS/DHCP/firewall or CSV syntax.`,
+      );
     }
   });
 
@@ -456,117 +471,124 @@ export function createSeedDataset(anchor = new Date()): {
 } {
   const devices: RadarDevice[] = [
     {
-      id: 'dev-192-168-88-14',
-      ip: '192.168.88.14',
-      mac: 'D4:3D:7E:91:0A:14',
-      hostname: 'thinkpad-reza',
-      label: 'Reza ThinkPad X1',
-      owner: 'Reza',
-      group: 'Engineering',
-      interface: 'vlan10-work',
+      id: "dev-192-168-88-14",
+      ip: "192.168.88.14",
+      mac: "D4:3D:7E:91:0A:14",
+      hostname: "thinkpad-reza",
+      label: "Reza ThinkPad X1",
+      owner: "Reza",
+      group: "Engineering",
+      interface: "vlan10-work",
       rxBytes: 0,
       txBytes: 0,
       queryCount: 0,
-      topCategory: 'Dev & Cloud',
+      topCategory: "Dev & Cloud",
       lastSeen: new Date(anchor.getTime() - 2 * 60_000).toISOString(),
-      routerSource: 'rb5009-workshop',
+      routerSource: "rb5009-workshop",
     },
     {
-      id: 'dev-192-168-88-21',
-      ip: '192.168.88.21',
-      mac: 'A8:51:AB:4C:22:19',
-      hostname: 'mbp-studio',
-      label: 'Studio MacBook Pro',
-      owner: 'Nadia',
-      group: 'Design',
-      interface: 'vlan10-work',
+      id: "dev-192-168-88-21",
+      ip: "192.168.88.21",
+      mac: "A8:51:AB:4C:22:19",
+      hostname: "mbp-studio",
+      label: "Studio MacBook Pro",
+      owner: "Nadia",
+      group: "Design",
+      interface: "vlan10-work",
       rxBytes: 0,
       txBytes: 0,
       queryCount: 0,
-      topCategory: 'Productivity',
+      topCategory: "Productivity",
       lastSeen: new Date(anchor.getTime() - 4 * 60_000).toISOString(),
-      routerSource: 'rb5009-workshop',
+      routerSource: "rb5009-workshop",
     },
     {
-      id: 'dev-192-168-88-33',
-      ip: '192.168.88.33',
-      mac: 'DC:A6:32:77:B1:08',
-      hostname: 'proxmox-node01',
-      label: 'Proxmox Lab Node 01',
-      owner: 'Infra',
-      group: 'Servers',
-      interface: 'vlan20-lab',
+      id: "dev-192-168-88-33",
+      ip: "192.168.88.33",
+      mac: "DC:A6:32:77:B1:08",
+      hostname: "proxmox-node01",
+      label: "Proxmox Lab Node 01",
+      owner: "Infra",
+      group: "Servers",
+      interface: "vlan20-lab",
       rxBytes: 0,
       txBytes: 0,
       queryCount: 0,
-      topCategory: 'Dev & Cloud',
+      topCategory: "Dev & Cloud",
       lastSeen: new Date(anchor.getTime() - 1 * 60_000).toISOString(),
-      routerSource: 'rb5009-workshop',
+      routerSource: "rb5009-workshop",
     },
     {
-      id: 'dev-192-168-88-47',
-      ip: '192.168.88.47',
-      mac: '7C:2E:BD:55:90:E2',
-      hostname: 'apple-tv-lounge',
-      label: 'Workshop Lounge TV',
-      owner: 'Shared',
-      group: 'Media',
-      interface: 'vlan30-guest',
+      id: "dev-192-168-88-47",
+      ip: "192.168.88.47",
+      mac: "7C:2E:BD:55:90:E2",
+      hostname: "apple-tv-lounge",
+      label: "Workshop Lounge TV",
+      owner: "Shared",
+      group: "Media",
+      interface: "vlan30-guest",
       rxBytes: 0,
       txBytes: 0,
       queryCount: 0,
-      topCategory: 'Streaming',
+      topCategory: "Streaming",
       lastSeen: new Date(anchor.getTime() - 7 * 60_000).toISOString(),
-      routerSource: 'rb5009-workshop',
+      routerSource: "rb5009-workshop",
     },
     {
-      id: 'dev-192-168-88-58',
-      ip: '192.168.88.58',
-      mac: '48:A9:8A:10:64:CC',
-      hostname: 'pixel-field',
-      label: 'Field Phone',
-      owner: 'Dika',
-      group: 'Mobile',
-      interface: 'wifi-workshop',
+      id: "dev-192-168-88-58",
+      ip: "192.168.88.58",
+      mac: "48:A9:8A:10:64:CC",
+      hostname: "pixel-field",
+      label: "Field Phone",
+      owner: "Dika",
+      group: "Mobile",
+      interface: "wifi-workshop",
       rxBytes: 0,
       txBytes: 0,
       queryCount: 0,
-      topCategory: 'Social',
+      topCategory: "Social",
       lastSeen: new Date(anchor.getTime() - 9 * 60_000).toISOString(),
-      routerSource: 'rb5009-workshop',
+      routerSource: "rb5009-workshop",
     },
   ];
 
-  const rows: Array<[number, string, string, number, number, number, number, number]> = [
-    [0, 'api.github.com', 'HTTPS', 443, 14_800_000, 3_420_000, 0, 6],
-    [0, 'proxy.golang.org', 'HTTPS', 443, 42_600_000, 1_120_000, 0, 14],
-    [2, 'registry-1.docker.io', 'HTTPS', 443, 186_400_000, 4_200_000, 1, 5],
-    [1, 'www.figma.com', 'HTTPS', 443, 64_200_000, 18_900_000, 1, 22],
-    [3, 'rr2---sn.googlevideo.com', 'QUIC', 443, 318_500_000, 6_100_000, 2, 11],
-    [4, 'graph.instagram.com', 'HTTPS', 443, 48_900_000, 8_400_000, 2, 35],
-    [4, 'g.whatsapp.net', 'TCP', 5222, 12_400_000, 9_800_000, 3, 8],
-    [1, 'docs.google.com', 'HTTPS', 443, 21_500_000, 7_300_000, 3, 29],
-    [0, 'download.mikrotik.com', 'HTTPS', 443, 76_800_000, 920_000, 4, 15],
-    [3, 'nflxvideo.net', 'HTTPS', 443, 245_000_000, 4_900_000, 4, 48],
-    [2, 'api.cloudflare.com', 'HTTPS', 443, 9_600_000, 2_850_000, 5, 19],
-    [4, 'doubleclick.net', 'HTTPS', 443, 6_400_000, 1_900_000, 5, 42],
-    [1, 'audio-ak.spotify.com', 'HTTPS', 443, 54_100_000, 1_400_000, 6, 12],
-    [0, 'nas.lan', 'TCP', 445, 92_300_000, 44_100_000, 6, 39],
-    [2, 'events.data.microsoft.com', 'HTTPS', 443, 3_800_000, 1_250_000, 7, 17],
-    [4, 'v16.tiktokcdn.com', 'HTTPS', 443, 112_700_000, 5_600_000, 7, 44],
-    [0, 'discord.com', 'HTTPS', 443, 18_400_000, 6_200_000, 8, 9],
-    [1, 'api.notion.so', 'HTTPS', 443, 15_200_000, 4_800_000, 9, 25],
-    [3, 'steamcontent.com', 'HTTPS', 443, 142_000_000, 2_300_000, 10, 18],
-    [2, 'deb.debian.org', 'HTTP', 80, 88_900_000, 1_100_000, 11, 31],
+  const rows: Array<
+    [number, string, string, number, number, number, number, number]
+  > = [
+    [0, "api.github.com", "HTTPS", 443, 14_800_000, 3_420_000, 0, 6],
+    [0, "proxy.golang.org", "HTTPS", 443, 42_600_000, 1_120_000, 0, 14],
+    [2, "registry-1.docker.io", "HTTPS", 443, 186_400_000, 4_200_000, 1, 5],
+    [1, "www.figma.com", "HTTPS", 443, 64_200_000, 18_900_000, 1, 22],
+    [3, "rr2---sn.googlevideo.com", "QUIC", 443, 318_500_000, 6_100_000, 2, 11],
+    [4, "graph.instagram.com", "HTTPS", 443, 48_900_000, 8_400_000, 2, 35],
+    [4, "g.whatsapp.net", "TCP", 5222, 12_400_000, 9_800_000, 3, 8],
+    [1, "docs.google.com", "HTTPS", 443, 21_500_000, 7_300_000, 3, 29],
+    [0, "download.mikrotik.com", "HTTPS", 443, 76_800_000, 920_000, 4, 15],
+    [3, "nflxvideo.net", "HTTPS", 443, 245_000_000, 4_900_000, 4, 48],
+    [2, "api.cloudflare.com", "HTTPS", 443, 9_600_000, 2_850_000, 5, 19],
+    [4, "doubleclick.net", "HTTPS", 443, 6_400_000, 1_900_000, 5, 42],
+    [1, "audio-ak.spotify.com", "HTTPS", 443, 54_100_000, 1_400_000, 6, 12],
+    [0, "nas.lan", "TCP", 445, 92_300_000, 44_100_000, 6, 39],
+    [2, "events.data.microsoft.com", "HTTPS", 443, 3_800_000, 1_250_000, 7, 17],
+    [4, "v16.tiktokcdn.com", "HTTPS", 443, 112_700_000, 5_600_000, 7, 44],
+    [0, "discord.com", "HTTPS", 443, 18_400_000, 6_200_000, 8, 9],
+    [1, "api.notion.so", "HTTPS", 443, 15_200_000, 4_800_000, 9, 25],
+    [3, "steamcontent.com", "HTTPS", 443, 142_000_000, 2_300_000, 10, 18],
+    [2, "deb.debian.org", "HTTP", 80, 88_900_000, 1_100_000, 11, 31],
   ];
 
   const observations: RadarObservation[] = rows.map(
-    ([devIdx, domain, protocol, port, rxBytes, txBytes, hoursAgo, minutesAgo], i) => {
+    (
+      [devIdx, domain, protocol, port, rxBytes, txBytes, hoursAgo, minutesAgo],
+      i,
+    ) => {
       const dev = devices[devIdx];
       const cls = classifyDomain(domain);
-      const ts = new Date(anchor.getTime() - hoursAgo * 3_600_000 - minutesAgo * 60_000);
+      const ts = new Date(
+        anchor.getTime() - hoursAgo * 3_600_000 - minutesAgo * 60_000,
+      );
       return {
-        id: `seed-${String(i + 1).padStart(3, '0')}`,
+        id: `seed-${String(i + 1).padStart(3, "0")}`,
         timestamp: ts.toISOString(),
         sourceIp: dev.ip,
         deviceId: dev.id,
@@ -578,24 +600,24 @@ export function createSeedDataset(anchor = new Date()): {
         port,
         rxBytes,
         txBytes,
-        signalType: 'dns',
+        signalType: "dns",
         router: dev.routerSource,
       };
-    }
+    },
   );
 
   return { devices, observations };
 }
 
 function formatHourUtc(date: Date): string {
-  return `${String(date.getUTCHours()).padStart(2, '0')}:00`;
+  return `${String(date.getUTCHours()).padStart(2, "0")}:00`;
 }
 
 export function buildRadarOverview(
   devices: RadarDevice[],
   observations: RadarObservation[],
   now = new Date(),
-  engineName = 'radar-go-mirror'
+  engineName = "radar-go-mirror",
 ): RadarOverview {
   const devMap = new Map<string, RadarDevice>();
   const devCatBytes = new Map<string, Map<string, number>>();
@@ -606,7 +628,7 @@ export function buildRadarOverview(
       rxBytes: 0,
       txBytes: 0,
       queryCount: 0,
-      topCategory: 'Unclassified',
+      topCategory: "Unclassified",
     });
     devCatBytes.set(d.id, new Map());
   }
@@ -691,28 +713,35 @@ export function buildRadarOverview(
   });
 
   const grandTotal = totalRxBytes + totalTxBytes;
-  const categories: RadarCategoryStat[] = Array.from(catMap.entries()).map(([category, agg]) => {
-    const sharePct = grandTotal > 0 ? Math.round((agg.totalBytes / grandTotal) * 1000) / 10 : 0;
-    const topDomains = Array.from(agg.domains.entries())
-      .sort((a, b) => (b[1] !== a[1] ? b[1] - a[1] : a[0].localeCompare(b[0])))
-      .slice(0, 3)
-      .map(([domain]) => domain);
-    return {
-      category,
-      queries: agg.queries,
-      totalBytes: agg.totalBytes,
-      sharePct,
-      topDomains,
-    };
-  });
+  const categories: RadarCategoryStat[] = Array.from(catMap.entries()).map(
+    ([category, agg]) => {
+      const sharePct =
+        grandTotal > 0
+          ? Math.round((agg.totalBytes / grandTotal) * 1000) / 10
+          : 0;
+      const topDomains = Array.from(agg.domains.entries())
+        .sort((a, b) =>
+          b[1] !== a[1] ? b[1] - a[1] : a[0].localeCompare(b[0]),
+        )
+        .slice(0, 3)
+        .map(([domain]) => domain);
+      return {
+        category,
+        queries: agg.queries,
+        totalBytes: agg.totalBytes,
+        sharePct,
+        topDomains,
+      };
+    },
+  );
 
   categories.sort((a, b) =>
     b.totalBytes !== a.totalBytes
       ? b.totalBytes - a.totalBytes
-      : a.category.localeCompare(b.category)
+      : a.category.localeCompare(b.category),
   );
 
-  let peakHour = buckets[buckets.length - 1]?.hourLabel ?? '00:00';
+  let peakHour = buckets[buckets.length - 1]?.hourLabel ?? "00:00";
   let peakBytes = -1;
   for (const bucket of buckets) {
     const sum = bucket.rxBytes + bucket.txBytes;
@@ -723,7 +752,7 @@ export function buildRadarOverview(
   }
 
   const sortedObservations = [...observations].sort((a, b) =>
-    b.timestamp.localeCompare(a.timestamp)
+    b.timestamp.localeCompare(a.timestamp),
   );
 
   return {
@@ -734,7 +763,7 @@ export function buildRadarOverview(
     totalTxBytes,
     activeDevices: enrichedDevices.length,
     totalSignals: sortedObservations.length,
-    topCategory: categories[0]?.category ?? 'None',
+    topCategory: categories[0]?.category ?? "None",
     peakHour,
     categories,
     trafficSeries: buckets,
@@ -760,9 +789,12 @@ export function sanitizeCsvCell(value: string): string {
 }
 
 export function anonymizeRadarOverview(overview: RadarOverview): RadarOverview {
-  const aliasByDeviceId = new Map<string, { label: string; ipToken: string; host: string }>();
+  const aliasByDeviceId = new Map<
+    string,
+    { label: string; ipToken: string; host: string }
+  >();
   overview.devices.forEach((d, idx) => {
-    const seq = String(idx + 1).padStart(2, '0');
+    const seq = String(idx + 1).padStart(2, "0");
     aliasByDeviceId.set(d.id, {
       label: `HOST-${seq}`,
       ipToken: `REDACTED-IP-${seq}`,
@@ -771,7 +803,7 @@ export function anonymizeRadarOverview(overview: RadarOverview): RadarOverview {
   });
 
   const anonymizedDevices: RadarDevice[] = overview.devices.map((d, idx) => {
-    const seq = String(idx + 1).padStart(2, '0');
+    const seq = String(idx + 1).padStart(2, "0");
     const mapped = aliasByDeviceId.get(d.id) ?? {
       label: `HOST-${seq}`,
       ipToken: `REDACTED-IP-${seq}`,
@@ -780,29 +812,35 @@ export function anonymizeRadarOverview(overview: RadarOverview): RadarOverview {
     return {
       ...d,
       ip: mapped.ipToken,
-      mac: 'MAC-REDACTED',
+      mac: "MAC-REDACTED",
       hostname: mapped.host,
       label: mapped.label,
-      owner: 'ANON',
-      group: 'ANON-GROUP',
+      owner: "ANON",
+      group: "ANON-GROUP",
     };
   });
 
   const ipv4Re = /^\d{1,3}(?:\.\d{1,3}){3}$/;
-  const anonymizedObservations: RadarObservation[] = overview.observations.map((obs) => {
-    const mapped = aliasByDeviceId.get(obs.deviceId);
-    return {
-      ...obs,
-      sourceIp: mapped?.ipToken ?? 'REDACTED-IP-00',
-      deviceLabel: mapped?.label ?? 'HOST-00',
-      domain: ipv4Re.test(obs.domain) ? 'redacted-ip.internal' : obs.domain,
-    };
-  });
+  const anonymizedObservations: RadarObservation[] = overview.observations.map(
+    (obs) => {
+      const mapped = aliasByDeviceId.get(obs.deviceId);
+      return {
+        ...obs,
+        sourceIp: mapped?.ipToken ?? "REDACTED-IP-00",
+        deviceLabel: mapped?.label ?? "HOST-00",
+        domain: ipv4Re.test(obs.domain) ? "redacted-ip.internal" : obs.domain,
+      };
+    },
+  );
 
-  const anonymizedCategories: RadarCategoryStat[] = overview.categories.map((cat) => ({
-    ...cat,
-    topDomains: cat.topDomains.map((dom) => (ipv4Re.test(dom) ? 'redacted-ip.internal' : dom)),
-  }));
+  const anonymizedCategories: RadarCategoryStat[] = overview.categories.map(
+    (cat) => ({
+      ...cat,
+      topDomains: cat.topDomains.map((dom) =>
+        ipv4Re.test(dom) ? "redacted-ip.internal" : dom,
+      ),
+    }),
+  );
 
   return {
     ...overview,
@@ -814,21 +852,27 @@ export function anonymizeRadarOverview(overview: RadarOverview): RadarOverview {
 
 export function formatUsageReport(
   overview: RadarOverview,
-  format: 'json' | 'csv' | 'markdown',
-  options?: { anonymize?: boolean }
+  format: "json" | "csv" | "markdown",
+  options?: { anonymize?: boolean },
 ): { body: string; contentType: string } {
-  const target = options?.anonymize ? anonymizeRadarOverview(overview) : overview;
+  const target = options?.anonymize
+    ? anonymizeRadarOverview(overview)
+    : overview;
 
-  if (format === 'json') {
+  if (format === "json") {
     return {
-      body: JSON.stringify(options?.anonymize ? { ...target, anonymized: true } : target, null, 2),
-      contentType: 'application/json; charset=utf-8',
+      body: JSON.stringify(
+        options?.anonymize ? { ...target, anonymized: true } : target,
+        null,
+        2,
+      ),
+      contentType: "application/json; charset=utf-8",
     };
   }
 
-  if (format === 'csv') {
+  if (format === "csv") {
     const header =
-      'device_label,owner,group,ip,mac,top_category,queries,rx_bytes,tx_bytes,total_mb';
+      "device_label,owner,group,ip,mac,top_category,queries,rx_bytes,tx_bytes,total_mb";
     const rows = target.devices.map((d) => {
       const totalMb = ((d.rxBytes + d.txBytes) / (1024 * 1024)).toFixed(2);
       return [
@@ -842,48 +886,48 @@ export function formatUsageReport(
         String(d.rxBytes),
         String(d.txBytes),
         totalMb,
-      ].join(',');
+      ].join(",");
     });
     return {
-      body: [header, ...rows].join('\n') + '\n',
-      contentType: 'text/csv; charset=utf-8',
+      body: [header, ...rows].join("\n") + "\n",
+      contentType: "text/csv; charset=utf-8",
     };
   }
 
   const lines = [
-    '# RADAR Usage Report',
-    '',
+    "# RADAR Usage Report",
+    "",
     `- **Generated**: ${target.generatedAt}`,
     `- **Engine**: \`${target.engine}\` v${target.version}`,
     ...(options?.anonymize
-      ? ['- **Privacy Mode**: Anonymized (Zero IP/MAC/Owner identifiers)']
+      ? ["- **Privacy Mode**: Anonymized (Zero IP/MAC/Owner identifiers)"]
       : []),
     `- **Total Bandwidth**: RX ${formatBytes(target.totalRxBytes)} / TX ${formatBytes(target.totalTxBytes)}`,
     `- **Active Devices**: ${target.activeDevices} | **Observed Signals**: ${target.totalSignals}`,
     `- **Top Observable Category**: ${target.topCategory} | **Peak Window**: ${target.peakHour}`,
-    '',
-    '## Observable Domain Categories',
-    '',
-    '| Category | Signals | Share | Bandwidth | Top Domains |',
-    '| --- | ---: | ---: | ---: | --- |',
+    "",
+    "## Observable Domain Categories",
+    "",
+    "| Category | Signals | Share | Bandwidth | Top Domains |",
+    "| --- | ---: | ---: | ---: | --- |",
     ...target.categories.map(
       (c) =>
-        `| ${c.category} | ${c.queries} | ${c.sharePct.toFixed(1)}% | ${formatBytes(c.totalBytes)} | ${c.topDomains.join(', ')} |`
+        `| ${c.category} | ${c.queries} | ${c.sharePct.toFixed(1)}% | ${formatBytes(c.totalBytes)} | ${c.topDomains.join(", ")} |`,
     ),
-    '',
-    '## Mapped Devices',
-    '',
-    '| Device | Owner | IP | Top Category | Signals | Bandwidth |',
-    '| --- | --- | --- | --- | ---: | ---: |',
+    "",
+    "## Mapped Devices",
+    "",
+    "| Device | Owner | IP | Top Category | Signals | Bandwidth |",
+    "| --- | --- | --- | --- | ---: | ---: |",
     ...target.devices.map(
       (d) =>
-        `| ${d.label} | ${d.owner} | \`${d.ip}\` | ${d.topCategory} | ${d.queryCount} | ${formatBytes(d.rxBytes + d.txBytes)} |`
+        `| ${d.label} | ${d.owner} | \`${d.ip}\` | ${d.topCategory} | ${d.queryCount} | ${formatBytes(d.rxBytes + d.txBytes)} |`,
     ),
-    '',
-    '_Note: Classification uses observable router metadata and domain signals only; HTTPS traffic is not decrypted._',
+    "",
+    "_Note: Classification uses observable router metadata and domain signals only; HTTPS traffic is not decrypted._",
   ];
   return {
-    body: lines.join('\n'),
-    contentType: 'text/markdown; charset=utf-8',
+    body: lines.join("\n"),
+    contentType: "text/markdown; charset=utf-8",
   };
 }

@@ -1,3 +1,6 @@
-'use client';
+"use client";
 
-export { createFirebaseInquiryRepository, FirebaseInquiryRepository } from './index';
+export {
+  createFirebaseInquiryRepository,
+  FirebaseInquiryRepository,
+} from "./index";

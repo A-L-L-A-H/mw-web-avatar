@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import Link from 'next/link';
-import { ArrowUpRight, RotateCcw } from 'lucide-react';
+import Link from "next/link";
+import { ArrowUpRight, RotateCcw } from "lucide-react";
 
 export default function GlobalErrorBoundary({
   error,
@@ -28,17 +28,24 @@ export default function GlobalErrorBoundary({
             <em className="split-highlight">RESET BENTAR.</em>
           </h1>
           <p>
-            Ada gangguan tak terduga saat memuat halaman ini. Tidak ada data sensitif yang keluar —
-            coba muat ulang rute ini atau balik ke beranda bengkel.
+            Ada gangguan tak terduga saat memuat halaman ini. Tidak ada data
+            sensitif yang keluar — coba muat ulang rute ini atau balik ke
+            beranda bengkel.
             <br />
             <span className="not-found-en">
-              An unexpected runtime error occurred. Retry this view or head back to the workshop
-              home.
+              An unexpected runtime error occurred. Retry this view or head back
+              to the workshop home.
             </span>
           </p>
-          {error.digest ? <p className="mono-label">DIGEST · {error.digest}</p> : null}
+          {error.digest ? (
+            <p className="mono-label">DIGEST · {error.digest}</p>
+          ) : null}
           <div className="not-found-actions">
-            <button type="button" className="button button-dark" onClick={() => reset()}>
+            <button
+              type="button"
+              className="button button-dark"
+              onClick={() => reset()}
+            >
               <RotateCcw size={15} />
               Coba Muat Ulang / Retry
             </button>
@@ -78,8 +85,16 @@ export default function GlobalErrorBoundary({
                 strokeOpacity="0.16"
                 strokeWidth="1"
               />
-              <path d="M36 186 L104 34 H136 L68 186 H36 Z" fill="currentColor" opacity="0.28" />
-              <path d="M114 34 H148 L194 186 H160 L114 34 Z" fill="currentColor" opacity="0.28" />
+              <path
+                d="M36 186 L104 34 H136 L68 186 H36 Z"
+                fill="currentColor"
+                opacity="0.28"
+              />
+              <path
+                d="M114 34 H148 L194 186 H160 L114 34 Z"
+                fill="currentColor"
+                opacity="0.28"
+              />
               <path d="M68 126 H166 V154 H56 L68 126 Z" fill="#CE1126" />
             </svg>
           </div>

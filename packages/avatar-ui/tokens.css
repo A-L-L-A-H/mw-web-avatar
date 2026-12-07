@@ -77,9 +77,9 @@
   --size-measure-max: 64ch;
 
   /* Typography Families, Scale & Optical Rhythm */
-  --display: var(--font-barlow), 'Barlow Condensed', 'Arial Narrow', sans-serif;
-  --sans: var(--font-ibm-sans), 'IBM Plex Sans', Arial, sans-serif;
-  --mono: var(--font-ibm-mono), 'IBM Plex Mono', monospace;
+  --display: var(--font-barlow), "Barlow Condensed", "Arial Narrow", sans-serif;
+  --sans: var(--font-ibm-sans), "IBM Plex Sans", Arial, sans-serif;
+  --mono: var(--font-ibm-mono), "IBM Plex Mono", monospace;
   --type-micro: 10px;
   --type-caption: 11px;
   --type-label: 12px;
@@ -140,7 +140,7 @@
   color-scheme: light;
 }
 
-:root[data-theme='dark'],
+:root[data-theme="dark"],
 :root.dark {
   --merah: #e51932;
   --merah-deep: #b80d22;

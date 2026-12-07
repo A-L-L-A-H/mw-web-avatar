@@ -13,12 +13,12 @@ Durable operating rules for coding agents in this repository.
 
 Run from the repository root:
 
-| Purpose | Command |
-|---------|---------|
-| Install | `bun install` |
-| Build | `bun run build` |
-| Typecheck | `bun run typecheck` |
-| Lint | `bun run lint` |
+| Purpose      | Command                |
+| ------------ | ---------------------- |
+| Install      | `bun install`          |
+| Build        | `bun run build`        |
+| Typecheck    | `bun run typecheck`    |
+| Lint         | `bun run lint`         |
 | Format check | `bun run format:check` |
 
 PowerShell rule: never chain with `&&`; use `;` and check `$LASTEXITCODE`.

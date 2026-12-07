@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { ShieldCheck, UserPlus } from 'lucide-react';
+import { useState } from "react";
+import { ShieldCheck, UserPlus } from "lucide-react";
 import {
   BOOTSTRAPPED_OWNER_EMAIL,
   canDeactivateAdmin,
@@ -9,8 +9,8 @@ import {
   type AdminActor,
   type AdminProfile,
   type AdminProfileUpsertInput,
-} from '@avatar/db';
-import type { Locale } from '@/lib/i18n';
+} from "@avatar/db";
+import type { Locale } from "@/lib/i18n";
 
 interface TeamPanelProps {
   locale: Locale;
@@ -29,11 +29,11 @@ export function TeamPanel({
   onUpsertAdmin,
   onToggleActive,
 }: TeamPanelProps) {
-  const isId = locale === 'id';
-  const [uid, setUid] = useState('');
-  const [email, setEmail] = useState('');
-  const [displayName, setDisplayName] = useState('');
-  const [role, setRole] = useState<'admin' | 'owner'>('admin');
+  const isId = locale === "id";
+  const [uid, setUid] = useState("");
+  const [email, setEmail] = useState("");
+  const [displayName, setDisplayName] = useState("");
+  const [role, setRole] = useState<"admin" | "owner">("admin");
   const [saving, setSaving] = useState(false);
   const [togglingUid, setTogglingUid] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
@@ -55,12 +55,14 @@ export function TeamPanel({
     setSaving(true);
     try {
       await onUpsertAdmin(checked.data);
-      setUid('');
-      setEmail('');
-      setDisplayName('');
-      setRole('admin');
+      setUid("");
+      setEmail("");
+      setDisplayName("");
+      setRole("admin");
     } catch (err) {
-      setFormError(err instanceof Error ? err.message : 'Failed to save admin account.');
+      setFormError(
+        err instanceof Error ? err.message : "Failed to save admin account.",
+      );
     } finally {
       setSaving(false);
     }
@@ -72,7 +74,9 @@ export function TeamPanel({
     try {
       await onToggleActive(profile.uid, !profile.active);
     } catch (err) {
-      setFormError(err instanceof Error ? err.message : 'Failed to update admin status.');
+      setFormError(
+        err instanceof Error ? err.message : "Failed to update admin status.",
+      );
     } finally {
       setTogglingUid(null);
     }
@@ -81,30 +85,36 @@ export function TeamPanel({
   return (
     <section
       className="admin-team-grid"
-      aria-label={isId ? 'Manajemen Tim & Akses' : 'Team & RBAC Management'}
+      aria-label={isId ? "Manajemen Tim & Akses" : "Team & RBAC Management"}
     >
       <div className="admin-panel-card">
         <div className="admin-panel-head">
           <div>
-            <span className="mono-label">RBAC · /admins/{'{uid}'}</span>
-            <h2>{isId ? 'Daftar Akun Admin Terdaftar' : 'Registered Admin Accounts'}</h2>
+            <span className="mono-label">RBAC · /admins/{"{uid}"}</span>
+            <h2>
+              {isId
+                ? "Daftar Akun Admin Terdaftar"
+                : "Registered Admin Accounts"}
+            </h2>
           </div>
           <span className="mono-label">
-            {isId ? `AKTOR: ${actor.role.toUpperCase()}` : `ACTOR: ${actor.role.toUpperCase()}`}
+            {isId
+              ? `AKTOR: ${actor.role.toUpperCase()}`
+              : `ACTOR: ${actor.role.toUpperCase()}`}
           </span>
         </div>
 
         {loading && admins.length === 0 ? (
           <p className="admin-empty-copy">
             {isId
-              ? 'Memuat daftar admin dari Firestore...'
-              : 'Loading admin roster from Firestore...'}
+              ? "Memuat daftar admin dari Firestore..."
+              : "Loading admin roster from Firestore..."}
           </p>
         ) : admins.length === 0 ? (
           <p className="admin-empty-copy">
             {isId
-              ? 'Belum ada dokumen admin tambahan selain pemilik bootstrap.'
-              : 'No additional admin documents found beyond the bootstrapped owner.'}
+              ? "Belum ada dokumen admin tambahan selain pemilik bootstrap."
+              : "No additional admin documents found beyond the bootstrapped owner."}
           </p>
         ) : (
           <div className="admin-team-list">
@@ -121,40 +131,49 @@ export function TeamPanel({
                     </span>
                     <span className="admin-team-role">
                       <ShieldCheck size={12} aria-hidden="true" />
-                      {member.role.toUpperCase()} ·{' '}
-                      {member.active ? (isId ? 'AKTIF' : 'ACTIVE') : isId ? 'NONAKTIF' : 'INACTIVE'}
+                      {member.role.toUpperCase()} ·{" "}
+                      {member.active
+                        ? isId
+                          ? "AKTIF"
+                          : "ACTIVE"
+                        : isId
+                          ? "NONAKTIF"
+                          : "INACTIVE"}
                       {isBootstrappedOwner
                         ? isId
-                          ? ' · PEMILIK BOOTSTRAP (ANTI-LOCKOUT)'
-                          : ' · BOOTSTRAPPED OWNER (ANTI-LOCKOUT)'
-                        : ''}
+                          ? " · PEMILIK BOOTSTRAP (ANTI-LOCKOUT)"
+                          : " · BOOTSTRAPPED OWNER (ANTI-LOCKOUT)"
+                        : ""}
                     </span>
                   </div>
                   <div className="admin-team-actions">
                     <button
                       type="button"
                       className="admin-btn"
-                      disabled={togglingUid === member.uid || (member.active && !canDisable)}
+                      disabled={
+                        togglingUid === member.uid ||
+                        (member.active && !canDisable)
+                      }
                       title={
                         member.active && !canDisable
                           ? isId
-                            ? 'Pemilik bootstrap tidak dapat dinonaktifkan untuk mencegah lockout.'
-                            : 'Bootstrapped owner cannot be deactivated to prevent lockout.'
+                            ? "Pemilik bootstrap tidak dapat dinonaktifkan untuk mencegah lockout."
+                            : "Bootstrapped owner cannot be deactivated to prevent lockout."
                           : undefined
                       }
                       onClick={() => void handleToggle(member)}
                     >
                       {togglingUid === member.uid
                         ? isId
-                          ? 'Menyimpan...'
-                          : 'Updating...'
+                          ? "Menyimpan..."
+                          : "Updating..."
                         : member.active
                           ? isId
-                            ? 'Nonaktifkan'
-                            : 'Deactivate'
+                            ? "Nonaktifkan"
+                            : "Deactivate"
                           : isId
-                            ? 'Aktifkan'
-                            : 'Activate'}
+                            ? "Aktifkan"
+                            : "Activate"}
                     </button>
                   </div>
                 </article>
@@ -168,19 +187,22 @@ export function TeamPanel({
         <div className="admin-panel-head">
           <div>
             <span className="mono-label">
-              {isId ? 'OWNER ONLY · UPSERT' : 'OWNER ONLY · UPSERT'}
+              {isId ? "OWNER ONLY · UPSERT" : "OWNER ONLY · UPSERT"}
             </span>
-            <h2>{isId ? 'Tambah / Perbarui Admin' : 'Add or Update Admin'}</h2>
+            <h2>{isId ? "Tambah / Perbarui Admin" : "Add or Update Admin"}</h2>
           </div>
           <UserPlus size={16} aria-hidden="true" />
         </div>
         <p className="admin-empty-copy">
           {isId
-            ? 'Masukkan Firebase Auth UID dan email Google anggota tim. Perubahan langsung berlaku pada aturan keamanan Firestore.'
-            : 'Provide the team member Firebase Auth UID and Google email. Permissions take effect immediately under Firestore security rules.'}
+            ? "Masukkan Firebase Auth UID dan email Google anggota tim. Perubahan langsung berlaku pada aturan keamanan Firestore."
+            : "Provide the team member Firebase Auth UID and Google email. Permissions take effect immediately under Firestore security rules."}
         </p>
 
-        <form className="admin-team-form" onSubmit={(e) => void handleAddAdmin(e)}>
+        <form
+          className="admin-team-form"
+          onSubmit={(e) => void handleAddAdmin(e)}
+        >
           <label>
             Firebase Auth UID
             <input
@@ -192,7 +214,7 @@ export function TeamPanel({
             />
           </label>
           <label>
-            {isId ? 'Email Google' : 'Google Email'}
+            {isId ? "Email Google" : "Google Email"}
             <input
               type="email"
               name="adminEmail"
@@ -203,18 +225,21 @@ export function TeamPanel({
             />
           </label>
           <label>
-            {isId ? 'Nama Tampilan' : 'Display Name'}
+            {isId ? "Nama Tampilan" : "Display Name"}
             <input
               name="adminDisplayName"
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
-              placeholder={isId ? 'Nama operator' : 'Operator name'}
+              placeholder={isId ? "Nama operator" : "Operator name"}
               required
             />
           </label>
           <label>
-            {isId ? 'Peran (Role)' : 'Role'}
-            <select value={role} onChange={(e) => setRole(e.target.value as 'admin' | 'owner')}>
+            {isId ? "Peran (Role)" : "Role"}
+            <select
+              value={role}
+              onChange={(e) => setRole(e.target.value as "admin" | "owner")}
+            >
               <option value="admin">ADMIN</option>
               <option value="owner">OWNER</option>
             </select>
@@ -226,14 +251,18 @@ export function TeamPanel({
             </p>
           ) : null}
 
-          <button type="submit" className="button button-dark" disabled={saving}>
+          <button
+            type="submit"
+            className="button button-dark"
+            disabled={saving}
+          >
             {saving
               ? isId
-                ? 'Menyimpan...'
-                : 'Saving...'
+                ? "Menyimpan..."
+                : "Saving..."
               : isId
-                ? 'Simpan Akun Admin'
-                : 'Save Admin Account'}
+                ? "Simpan Akun Admin"
+                : "Save Admin Account"}
           </button>
         </form>
       </div>

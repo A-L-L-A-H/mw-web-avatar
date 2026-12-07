@@ -11,7 +11,7 @@ export {
   type AvatarButtonProps,
   type ButtonTone,
   type StatusTone,
-} from './primitives';
+} from "./primitives";
 
 export {
   AvatarMarkGlyph,
@@ -24,7 +24,7 @@ export {
   type AvatarGlyphProps,
   type AvatarMarkGlyphProps,
   type AvatarMarkVariant,
-} from './icons';
+} from "./icons";
 
 export {
   AVATAR_BRAND_HEX,
@@ -32,4 +32,4 @@ export {
   type AvatarSemanticTokens,
   type AvatarThemeMode,
   type AvatarTokenSchema,
-} from './tokens';
+} from "./tokens";

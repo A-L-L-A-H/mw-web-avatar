@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 export {
   configureFirebaseAdapter,
@@ -14,4 +14,4 @@ export {
   verifyAdminRole,
   type FirebaseAdapterConfig,
   type FirestoreErrorInfo,
-} from '@avatar/db/firebase';
+} from "@avatar/db/firebase";

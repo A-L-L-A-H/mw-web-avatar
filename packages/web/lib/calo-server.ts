@@ -1,4 +1,4 @@
-import { GoogleGenAI, ThinkingLevel } from '@google/genai';
+import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 import {
   buildSimulatedCaloReply,
   CALO_ALIASES,
@@ -20,9 +20,9 @@ import {
   type CaloModelAlias,
   type CaloQuotaSnapshot,
   type CaloRoutingTrace,
-} from './calo-engine';
-import type { Locale } from './i18n';
-import { SlidingWindowRateLimiter } from './security/rate-limit';
+} from "./calo-engine";
+import type { Locale } from "./i18n";
+import { SlidingWindowRateLimiter } from "./security/rate-limit";
 
 interface CaloRuntimeStore {
   limiter: CaloRateLimiter;
@@ -38,36 +38,47 @@ const globalForCalo = globalThis as typeof globalThis & {
 };
 
 function parsePositiveInt(raw: string | undefined, fallback: number): number {
-  const parsed = Number.parseInt((raw || '').trim(), 10);
+  const parsed = Number.parseInt((raw || "").trim(), 10);
   return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
 }
 
 function getUsableUpstreamApiKey(): string {
-  const raw = (process.env.GEMINI_API_KEY || '').trim();
-  if (!raw) return '';
+  const raw = (process.env.GEMINI_API_KEY || "").trim();
+  if (!raw) return "";
   // Ignore common placeholder values so unconfigured environments enter transparent preview mode cleanly
   if (
-    /^(MY_|YOUR_|PLACEHOLDER|DUMMY|TEST_|CHANGEME|REPLACE_ME|INSERT_|<)/i.test(raw) ||
+    /^(MY_|YOUR_|PLACEHOLDER|DUMMY|TEST_|CHANGEME|REPLACE_ME|INSERT_|<)/i.test(
+      raw,
+    ) ||
     raw.length < 20
   ) {
-    return '';
+    return "";
   }
   if (getCaloStore().inactiveUpstreamKey) {
-    return '';
+    return "";
   }
   return raw;
 }
 
 function isInvalidApiKeyError(err: unknown): boolean {
-  const msg = err instanceof Error ? err.message : String(err || '');
+  const msg = err instanceof Error ? err.message : String(err || "");
   return /API_KEY_INVALID|API key not valid/i.test(msg);
 }
 
 export function getCaloStore(): CaloRuntimeStore {
   if (!globalForCalo.__avatarCaloStore) {
-    const rpm = parsePositiveInt(process.env.CALO_RPM_LIMIT, CALO_DEFAULT_RPM_LIMIT);
-    const daily = parsePositiveInt(process.env.CALO_DAILY_LIMIT, CALO_DEFAULT_DAILY_LIMIT);
-    const tpm = parsePositiveInt(process.env.CALO_TPM_LIMIT, CALO_DEFAULT_TPM_LIMIT);
+    const rpm = parsePositiveInt(
+      process.env.CALO_RPM_LIMIT,
+      CALO_DEFAULT_RPM_LIMIT,
+    );
+    const daily = parsePositiveInt(
+      process.env.CALO_DAILY_LIMIT,
+      CALO_DEFAULT_DAILY_LIMIT,
+    );
+    const tpm = parsePositiveInt(
+      process.env.CALO_TPM_LIMIT,
+      CALO_DEFAULT_TPM_LIMIT,
+    );
     globalForCalo.__avatarCaloStore = {
       limiter: new CaloRateLimiter(rpm, daily, tpm),
       circuitBreaker: new CaloLaneCircuitBreaker(3, 60_000, 45_000),
@@ -82,14 +93,14 @@ export function getCaloStore(): CaloRuntimeStore {
 
 export function getActiveCaloMode(): CaloMode {
   if (getUsableUpstreamApiKey()) {
-    return 'moe-live';
+    return "moe-live";
   }
-  return 'moe-preview';
+  return "moe-preview";
 }
 
 export function getCaloHealthSnapshot(): {
   mode: CaloMode;
-  architecture: 'mixture-of-experts';
+  architecture: "mixture-of-experts";
   streaming: true;
   limits: { rpm: number; tpm: number; daily: number; maxPromptChars: number };
   lanes: CaloLaneCircuitSnapshot[];
@@ -103,7 +114,7 @@ export function getCaloHealthSnapshot(): {
   ];
   return {
     mode: getActiveCaloMode(),
-    architecture: 'mixture-of-experts',
+    architecture: "mixture-of-experts",
     streaming: true,
     limits: {
       rpm: store.limiter.rpmLimit,
@@ -116,12 +127,12 @@ export function getCaloHealthSnapshot(): {
 }
 
 export function recordCaloTrace(
-  entry: Omit<CaloRoutingTrace, 'id' | 'timestamp'>
+  entry: Omit<CaloRoutingTrace, "id" | "timestamp">,
 ): CaloRoutingTrace {
   const store = getCaloStore();
   const trace: CaloRoutingTrace = {
     ...entry,
-    id: `calo-tr-${String(store.seq++).padStart(4, '0')}`,
+    id: `calo-tr-${String(store.seq++).padStart(4, "0")}`,
     timestamp: new Date().toISOString(),
   };
   store.traces = [trace, ...store.traces].slice(0, 25);
@@ -181,7 +192,7 @@ function createUpstreamClient(apiKey: string): GoogleGenAI {
     apiKey,
     httpOptions: {
       headers: {
-        'User-Agent': 'aistudio-build',
+        "User-Agent": "aistudio-build",
       },
     },
   });
@@ -189,14 +200,14 @@ function createUpstreamClient(apiKey: string): GoogleGenAI {
 
 async function invokeLiveLane(
   ai: GoogleGenAI,
-  model: 'gemini-3.1-flash-lite' | 'gemini-4-hydrogen',
+  model: "gemini-3.1-flash-lite" | "gemini-4-hydrogen",
   alias: CaloModelAlias,
-  prompt: string
+  prompt: string,
 ): Promise<string> {
   const config: Record<string, unknown> = {
     systemInstruction: alias.systemInstruction,
   };
-  if (alias.thinkingHigh && model === 'gemini-4-hydrogen') {
+  if (alias.thinkingHigh && model === "gemini-4-hydrogen") {
     config.thinkingConfig = { thinkingLevel: ThinkingLevel.HIGH };
   }
 
@@ -206,35 +217,35 @@ async function invokeLiveLane(
     config,
   });
 
-  const text = sanitizeCaloOutput((response.text || '').trim());
+  const text = sanitizeCaloOutput((response.text || "").trim());
   if (!text) {
-    throw new Error('MoE specialist lane returned an empty completion.');
+    throw new Error("MoE specialist lane returned an empty completion.");
   }
   return text;
 }
 
 function redactTracePreview(promptTokens: number, status: number): string {
-  if (status === 429) return '[PRIVACY REDACTED · RATE LIMITED]';
-  if (status >= 500) return '[PRIVACY REDACTED · LANE ERROR]';
+  if (status === 429) return "[PRIVACY REDACTED · RATE LIMITED]";
+  if (status >= 500) return "[PRIVACY REDACTED · LANE ERROR]";
   return `[PRIVACY REDACTED · ~${promptTokens} tok]`;
 }
 
 function buildRateLimitMessage(
-  reason: 'rpm_exceeded' | 'tpm_exceeded' | 'daily_exceeded' | undefined,
+  reason: "rpm_exceeded" | "tpm_exceeded" | "daily_exceeded" | undefined,
   quota: CaloQuotaSnapshot,
-  locale: Locale
+  locale: Locale,
 ): string {
-  if (reason === 'daily_exceeded') {
-    return locale === 'id'
+  if (reason === "daily_exceeded") {
+    return locale === "id"
       ? `Kuota harian gratis (${quota.dailyLimit} req/hari) untuk kunci ini sudah habis. Coba lagi besok (UTC) atau cetak kunci tamu baru.`
       : `Daily free cap (${quota.dailyLimit} req/day) exhausted for this guest key. Retry tomorrow (UTC) or mint a fresh key.`;
   }
-  if (reason === 'tpm_exceeded') {
-    return locale === 'id'
+  if (reason === "tpm_exceeded") {
+    return locale === "id"
       ? `Batas token per menit (${quota.tpmLimit} TPM) tercapai. Tunggu ${quota.retryAfterSec} detik sebelum kirim prompt berikutnya.`
       : `Token-per-minute limit (${quota.tpmLimit} TPM) reached. Retry in ${quota.retryAfterSec}s.`;
   }
-  return locale === 'id'
+  return locale === "id"
     ? `Woles bro—batas ${quota.rpmLimit} req/menit (RPM) kena! Tunggu ${quota.retryAfterSec} detik sebelum lempar prompt lagi.`
     : `Easy there—${quota.rpmLimit} RPM cap hit! Wait ${quota.retryAfterSec}s before firing again.`;
 }
@@ -255,16 +266,16 @@ function validateAndGateRequest(input: CaloCompletionInput):
   const startedAt = Date.now();
   const store = getCaloStore();
   const guestKey = normalizeGuestKey(input.guestKey);
-  const prompt = (input.prompt || '').trim();
-  const locale: Locale = input.locale === 'en' ? 'en' : 'id';
+  const prompt = (input.prompt || "").trim();
+  const locale: Locale = input.locale === "en" ? "en" : "id";
 
   const alias = findCaloAlias(input.aliasId);
   if (!alias) {
     return {
       ok: false,
       status: 400,
-      code: 'unknown_alias',
-      error: `Unknown CALO model alias "${input.aliasId}". Available: ${CALO_ALIASES.map((a) => a.id).join(', ')}.`,
+      code: "unknown_alias",
+      error: `Unknown CALO model alias "${input.aliasId}". Available: ${CALO_ALIASES.map((a) => a.id).join(", ")}.`,
       mode: getActiveCaloMode(),
       quota: store.limiter.inspect(guestKey),
     };
@@ -274,8 +285,11 @@ function validateAndGateRequest(input: CaloCompletionInput):
     return {
       ok: false,
       status: 400,
-      code: 'empty_prompt',
-      error: locale === 'id' ? 'Prompt tidak boleh kosong.' : 'Prompt cannot be empty.',
+      code: "empty_prompt",
+      error:
+        locale === "id"
+          ? "Prompt tidak boleh kosong."
+          : "Prompt cannot be empty.",
       mode: getActiveCaloMode(),
       quota: store.limiter.inspect(guestKey),
     };
@@ -285,9 +299,9 @@ function validateAndGateRequest(input: CaloCompletionInput):
     return {
       ok: false,
       status: 400,
-      code: 'prompt_too_long',
+      code: "prompt_too_long",
       error:
-        locale === 'id'
+        locale === "id"
           ? `Prompt terlalu panjang (maksimal ${CALO_MAX_PROMPT_CHARS} karakter untuk jalur tamu publik).`
           : `Prompt exceeds the ${CALO_MAX_PROMPT_CHARS}-character public guest limit.`,
       mode: getActiveCaloMode(),
@@ -301,7 +315,7 @@ function validateAndGateRequest(input: CaloCompletionInput):
     const mode = getActiveCaloMode();
     recordCaloTrace({
       alias: alias.id,
-      upstreamModel: 'rate-limiter',
+      upstreamModel: "rate-limiter",
       mode,
       failover: false,
       status: 429,
@@ -314,7 +328,7 @@ function validateAndGateRequest(input: CaloCompletionInput):
     return {
       ok: false,
       status: 429,
-      code: gate.reason || 'rate_limit_exceeded',
+      code: gate.reason || "rate_limit_exceeded",
       error: buildRateLimitMessage(gate.reason, gate.quota, locale),
       mode,
       quota: gate.quota,
@@ -335,12 +349,13 @@ function validateAndGateRequest(input: CaloCompletionInput):
 }
 
 export async function executeCaloCompletion(
-  input: CaloCompletionInput
+  input: CaloCompletionInput,
 ): Promise<CaloCompletionResult> {
   const gated = validateAndGateRequest(input);
   if (!gated.ok) return gated;
 
-  const { startedAt, store, guestKey, prompt, promptTokens, locale, alias } = gated;
+  const { startedAt, store, guestKey, prompt, promptTokens, locale, alias } =
+    gated;
   const apiKey = getUsableUpstreamApiKey();
 
   if (apiKey) {
@@ -348,19 +363,29 @@ export async function executeCaloCompletion(
     const primaryOpen = !store.circuitBreaker.canAttempt(alias.moeLaneId);
     let failover = Boolean(input.simulateOutage) || primaryOpen;
     let publicLane = failover ? alias.moeFallbackLaneId : alias.moeLaneId;
-    let content = '';
+    let content = "";
     let keyInactive = false;
 
     try {
       if (failover) {
         if (!store.circuitBreaker.canAttempt(alias.moeFallbackLaneId)) {
-          throw new Error('Fallback MoE lane circuit is in cooldown.');
+          throw new Error("Fallback MoE lane circuit is in cooldown.");
         }
-        content = await invokeLiveLane(ai, alias.fallbackUpstream, alias, prompt);
+        content = await invokeLiveLane(
+          ai,
+          alias.fallbackUpstream,
+          alias,
+          prompt,
+        );
         store.circuitBreaker.recordSuccess(alias.moeFallbackLaneId);
       } else {
         try {
-          content = await invokeLiveLane(ai, alias.primaryUpstream, alias, prompt);
+          content = await invokeLiveLane(
+            ai,
+            alias.primaryUpstream,
+            alias,
+            prompt,
+          );
           store.circuitBreaker.recordSuccess(alias.moeLaneId);
         } catch (primaryErr) {
           if (isInvalidApiKeyError(primaryErr)) {
@@ -370,9 +395,16 @@ export async function executeCaloCompletion(
           failover = true;
           publicLane = alias.moeFallbackLaneId;
           if (!store.circuitBreaker.canAttempt(alias.moeFallbackLaneId)) {
-            throw new Error('Fallback MoE lane circuit is in cooldown.', { cause: primaryErr });
+            throw new Error("Fallback MoE lane circuit is in cooldown.", {
+              cause: primaryErr,
+            });
           }
-          content = await invokeLiveLane(ai, alias.fallbackUpstream, alias, prompt);
+          content = await invokeLiveLane(
+            ai,
+            alias.fallbackUpstream,
+            alias,
+            prompt,
+          );
           store.circuitBreaker.recordSuccess(alias.moeFallbackLaneId);
         }
       }
@@ -387,7 +419,7 @@ export async function executeCaloCompletion(
         recordCaloTrace({
           alias: alias.id,
           upstreamModel: publicLane,
-          mode: 'moe-live',
+          mode: "moe-live",
           failover,
           status: 502,
           latencyMs: Math.max(1, Date.now() - startedAt),
@@ -398,13 +430,13 @@ export async function executeCaloCompletion(
         return {
           ok: false,
           status: 502,
-          code: 'moe_lane_error',
+          code: "moe_lane_error",
           error: sanitizeCaloOutput(
-            locale === 'id'
+            locale === "id"
               ? `Jalur spesialis MoE (${publicLane}) sedang padat. Kuota kamu sudah dikembalikan otomatis—coba lagi sebentar.`
-              : `MoE specialist lane (${publicLane}) is temporarily busy. Your quota was refunded—please retry shortly.`
+              : `MoE specialist lane (${publicLane}) is temporarily busy. Your quota was refunded—please retry shortly.`,
           ),
-          mode: 'moe-live',
+          mode: "moe-live",
           quota: refundedQuota,
         };
       }
@@ -415,12 +447,12 @@ export async function executeCaloCompletion(
       const completionTokens = estimateTokens(content);
       const updatedQuota = store.limiter.recordActualTokens(
         guestKey,
-        promptTokens + completionTokens
+        promptTokens + completionTokens,
       );
       const trace = recordCaloTrace({
         alias: alias.id,
         upstreamModel: publicLane,
-        mode: 'moe-live',
+        mode: "moe-live",
         failover,
         status: 200,
         latencyMs,
@@ -436,7 +468,7 @@ export async function executeCaloCompletion(
         created: Math.floor(Date.now() / 1000),
         alias,
         upstreamModel: publicLane,
-        mode: 'moe-live',
+        mode: "moe-live",
         failover,
         latencyMs,
         content,
@@ -451,14 +483,19 @@ export async function executeCaloCompletion(
   // Deterministic public MoE preview mode when live inference capacity is offline
   const failover = Boolean(input.simulateOutage);
   const publicLane = failover ? alias.moeFallbackLaneId : alias.moeLaneId;
-  const content = sanitizeCaloOutput(buildSimulatedCaloReply(alias, prompt, failover, locale));
+  const content = sanitizeCaloOutput(
+    buildSimulatedCaloReply(alias, prompt, failover, locale),
+  );
   const latencyMs = Math.max(18, Date.now() - startedAt + (failover ? 64 : 28));
   const completionTokens = estimateTokens(content);
-  const updatedQuota = store.limiter.recordActualTokens(guestKey, promptTokens + completionTokens);
+  const updatedQuota = store.limiter.recordActualTokens(
+    guestKey,
+    promptTokens + completionTokens,
+  );
   const trace = recordCaloTrace({
     alias: alias.id,
     upstreamModel: publicLane,
-    mode: 'moe-preview',
+    mode: "moe-preview",
     failover,
     status: 200,
     latencyMs,
@@ -474,7 +511,7 @@ export async function executeCaloCompletion(
     created: Math.floor(Date.now() / 1000),
     alias,
     upstreamModel: publicLane,
-    mode: 'moe-preview',
+    mode: "moe-preview",
     failover,
     latencyMs,
     content,
@@ -490,11 +527,11 @@ function encodeSseChunk(
   created: number,
   aliasId: CaloAliasId,
   delta: Record<string, unknown>,
-  finishReason: string | null = null
+  finishReason: string | null = null,
 ): Uint8Array {
   const payload = {
     id: completionId,
-    object: 'chat.completion.chunk',
+    object: "chat.completion.chunk",
     created,
     model: aliasId,
     choices: [
@@ -515,26 +552,39 @@ function encodeSseChunk(
  */
 export async function executeCaloStream(
   input: CaloCompletionInput,
-  abortSignal?: AbortSignal
+  abortSignal?: AbortSignal,
 ): Promise<CaloStreamResult> {
   const gated = validateAndGateRequest(input);
   if (!gated.ok) return gated;
 
-  const { startedAt, store, guestKey, prompt, promptTokens, locale, alias, quota } = gated;
+  const {
+    startedAt,
+    store,
+    guestKey,
+    prompt,
+    promptTokens,
+    locale,
+    alias,
+    quota,
+  } = gated;
   const apiKey = getUsableUpstreamApiKey();
   const created = Math.floor(Date.now() / 1000);
   const completionId = `chatcmpl-stream-${Date.now().toString(36)}`;
   const primaryOpen = !store.circuitBreaker.canAttempt(alias.moeLaneId);
   const initialFailover = Boolean(input.simulateOutage) || primaryOpen;
-  const initialLane = initialFailover ? alias.moeFallbackLaneId : alias.moeLaneId;
+  const initialLane = initialFailover
+    ? alias.moeFallbackLaneId
+    : alias.moeLaneId;
 
   if (apiKey) {
     const ai = createUpstreamClient(apiKey);
-    const activeUpstream = initialFailover ? alias.fallbackUpstream : alias.primaryUpstream;
+    const activeUpstream = initialFailover
+      ? alias.fallbackUpstream
+      : alias.primaryUpstream;
     const config: Record<string, unknown> = {
       systemInstruction: alias.systemInstruction,
     };
-    if (alias.thinkingHigh && activeUpstream === 'gemini-4-hydrogen') {
+    if (alias.thinkingHigh && activeUpstream === "gemini-4-hydrogen") {
       config.thinkingConfig = { thinkingLevel: ThinkingLevel.HIGH };
     }
 
@@ -549,37 +599,46 @@ export async function executeCaloStream(
         alias: alias.id,
         upstreamModel: initialLane,
         failover: initialFailover,
-        mode: 'moe-live',
+        mode: "moe-live",
       });
 
       const stream = new ReadableStream<Uint8Array>({
         async start(controller) {
-          let emittedText = '';
+          let emittedText = "";
           try {
             controller.enqueue(
-              encodeSseChunk(completionId, created, alias.id, { role: 'assistant' })
+              encodeSseChunk(completionId, created, alias.id, {
+                role: "assistant",
+              }),
             );
             for await (const chunk of responseStream) {
               if (abortSignal?.aborted) break;
-              const piece = sanitizeCaloOutput(chunk.text || '');
+              const piece = sanitizeCaloOutput(chunk.text || "");
               if (piece) {
                 emittedText += piece;
                 controller.enqueue(
-                  encodeSseChunk(completionId, created, alias.id, { content: piece })
+                  encodeSseChunk(completionId, created, alias.id, {
+                    content: piece,
+                  }),
                 );
               }
             }
             if (!abortSignal?.aborted) {
-              controller.enqueue(encodeSseChunk(completionId, created, alias.id, {}, 'stop'));
-              controller.enqueue(new TextEncoder().encode('data: [DONE]\n\n'));
+              controller.enqueue(
+                encodeSseChunk(completionId, created, alias.id, {}, "stop"),
+              );
+              controller.enqueue(new TextEncoder().encode("data: [DONE]\n\n"));
             }
             store.circuitBreaker.recordSuccess(initialLane);
             const completionTokens = estimateTokens(emittedText);
-            store.limiter.recordActualTokens(guestKey, promptTokens + completionTokens);
+            store.limiter.recordActualTokens(
+              guestKey,
+              promptTokens + completionTokens,
+            );
             recordCaloTrace({
               alias: alias.id,
               upstreamModel: initialLane,
-              mode: 'moe-live',
+              mode: "moe-live",
               failover: initialFailover,
               status: 200,
               latencyMs: Math.max(1, Date.now() - startedAt),
@@ -608,13 +667,13 @@ export async function executeCaloStream(
         return {
           ok: false,
           status: 502,
-          code: 'moe_lane_error',
+          code: "moe_lane_error",
           error: sanitizeCaloOutput(
-            locale === 'id'
+            locale === "id"
               ? `Jalur streaming MoE (${initialLane}) sedang padat. Kuota dikembalikan—coba lagi sebentar.`
-              : `MoE streaming lane (${initialLane}) is temporarily busy. Quota refunded—please retry shortly.`
+              : `MoE streaming lane (${initialLane}) is temporarily busy. Quota refunded—please retry shortly.`,
           ),
-          mode: 'moe-live',
+          mode: "moe-live",
           quota: refundedQuota,
         };
       }
@@ -624,13 +683,18 @@ export async function executeCaloStream(
   // Deterministic SSE preview stream
   const failover = Boolean(input.simulateOutage);
   const publicLane = failover ? alias.moeFallbackLaneId : alias.moeLaneId;
-  const fullText = sanitizeCaloOutput(buildSimulatedCaloReply(alias, prompt, failover, locale));
+  const fullText = sanitizeCaloOutput(
+    buildSimulatedCaloReply(alias, prompt, failover, locale),
+  );
   const completionTokens = estimateTokens(fullText);
-  const updatedQuota = store.limiter.recordActualTokens(guestKey, promptTokens + completionTokens);
+  const updatedQuota = store.limiter.recordActualTokens(
+    guestKey,
+    promptTokens + completionTokens,
+  );
   const trace = recordCaloTrace({
     alias: alias.id,
     upstreamModel: publicLane,
-    mode: 'moe-preview',
+    mode: "moe-preview",
     failover,
     status: 200,
     latencyMs: Math.max(18, Date.now() - startedAt + 24),
@@ -643,22 +707,26 @@ export async function executeCaloStream(
     alias: alias.id,
     upstreamModel: publicLane,
     failover,
-    mode: 'moe-preview',
+    mode: "moe-preview",
   });
 
   const tokens = fullText.match(/\S+\s*/g) ?? [fullText];
   const stream = new ReadableStream<Uint8Array>({
     start(controller) {
       const id = `chatcmpl-${trace.id}`;
-      controller.enqueue(encodeSseChunk(id, created, alias.id, { role: 'assistant' }));
+      controller.enqueue(
+        encodeSseChunk(id, created, alias.id, { role: "assistant" }),
+      );
       for (let i = 0; i < tokens.length; i += 4) {
         if (abortSignal?.aborted) break;
-        const slice = tokens.slice(i, i + 4).join('');
-        controller.enqueue(encodeSseChunk(id, created, alias.id, { content: slice }));
+        const slice = tokens.slice(i, i + 4).join("");
+        controller.enqueue(
+          encodeSseChunk(id, created, alias.id, { content: slice }),
+        );
       }
       if (!abortSignal?.aborted) {
-        controller.enqueue(encodeSseChunk(id, created, alias.id, {}, 'stop'));
-        controller.enqueue(new TextEncoder().encode('data: [DONE]\n\n'));
+        controller.enqueue(encodeSseChunk(id, created, alias.id, {}, "stop"));
+        controller.enqueue(new TextEncoder().encode("data: [DONE]\n\n"));
       }
       controller.close();
     },
@@ -674,28 +742,29 @@ export function buildCaloHeaders(
     upstreamModel?: string;
     failover?: boolean;
     mode?: CaloMode;
-  }
+  },
 ): Record<string, string> {
   const headers: Record<string, string> = {
-    'Cache-Control': 'no-store, max-age=0',
+    "Cache-Control": "no-store, max-age=0",
   };
-  if (extra?.alias) headers['X-Calo-Alias'] = extra.alias;
+  if (extra?.alias) headers["X-Calo-Alias"] = extra.alias;
   if (extra?.upstreamModel) {
-    headers['X-Calo-Expert-Lane'] = extra.upstreamModel;
-    headers['X-Calo-Upstream'] = extra.upstreamModel;
+    headers["X-Calo-Expert-Lane"] = extra.upstreamModel;
+    headers["X-Calo-Upstream"] = extra.upstreamModel;
   }
-  if (typeof extra?.failover === 'boolean') headers['X-Calo-Failover'] = String(extra.failover);
-  if (extra?.mode) headers['X-Calo-Mode'] = extra.mode;
+  if (typeof extra?.failover === "boolean")
+    headers["X-Calo-Failover"] = String(extra.failover);
+  if (extra?.mode) headers["X-Calo-Mode"] = extra.mode;
 
   if (quota) {
-    headers['X-RateLimit-Limit-RPM'] = String(quota.rpmLimit);
-    headers['X-RateLimit-Remaining-RPM'] = String(quota.rpmRemaining);
-    headers['X-RateLimit-Limit-TPM'] = String(quota.tpmLimit);
-    headers['X-RateLimit-Remaining-TPM'] = String(quota.tpmRemaining);
-    headers['X-RateLimit-Limit-Daily'] = String(quota.dailyLimit);
-    headers['X-RateLimit-Remaining-Daily'] = String(quota.dailyRemaining);
+    headers["X-RateLimit-Limit-RPM"] = String(quota.rpmLimit);
+    headers["X-RateLimit-Remaining-RPM"] = String(quota.rpmRemaining);
+    headers["X-RateLimit-Limit-TPM"] = String(quota.tpmLimit);
+    headers["X-RateLimit-Remaining-TPM"] = String(quota.tpmRemaining);
+    headers["X-RateLimit-Limit-Daily"] = String(quota.dailyLimit);
+    headers["X-RateLimit-Remaining-Daily"] = String(quota.dailyRemaining);
     if (quota.retryAfterSec > 0) {
-      headers['Retry-After'] = String(quota.retryAfterSec);
+      headers["Retry-After"] = String(quota.retryAfterSec);
     }
   }
   return headers;
@@ -704,17 +773,17 @@ export function buildCaloHeaders(
 export function createOpenAICompletionPayload(result: CaloCompletionSuccess) {
   return {
     id: result.id,
-    object: 'chat.completion',
+    object: "chat.completion",
     created: result.created,
     model: result.alias.id,
     choices: [
       {
         index: 0,
         message: {
-          role: 'assistant',
+          role: "assistant",
           content: result.content,
         },
-        finish_reason: 'stop',
+        finish_reason: "stop",
       },
     ],
     usage: {
@@ -724,7 +793,7 @@ export function createOpenAICompletionPayload(result: CaloCompletionSuccess) {
     },
     calo: {
       alias: result.alias.id,
-      architecture: 'mixture-of-experts',
+      architecture: "mixture-of-experts",
       expert_lane: result.upstreamModel,
       failover: result.failover,
       mode: result.mode,
@@ -733,15 +802,20 @@ export function createOpenAICompletionPayload(result: CaloCompletionSuccess) {
   };
 }
 
-export function mintServerGuestKey(): { key: string; quota: CaloQuotaSnapshot } {
+export function mintServerGuestKey(): {
+  key: string;
+  quota: CaloQuotaSnapshot;
+} {
   const key = mintGuestKey();
   const quota = getCaloStore().limiter.inspect(key);
   return { key, quota };
 }
 
 export function mintServerGuestKeyWithIpCap(
-  clientIp: string
-): { ok: true; key: string; quota: CaloQuotaSnapshot } | { ok: false; retryAfterSeconds: number } {
+  clientIp: string,
+):
+  | { ok: true; key: string; quota: CaloQuotaSnapshot }
+  | { ok: false; retryAfterSeconds: number } {
   const store = getCaloStore();
   const check = store.mintIpLimiter.check(clientIp);
   if (!check.allowed) {

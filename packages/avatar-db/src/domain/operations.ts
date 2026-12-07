@@ -1,74 +1,91 @@
 export const INQUIRY_CATEGORIES = [
-  'contact',
-  'project_proposal',
-  'collaboration',
-  'partnership',
-  'general',
+  "contact",
+  "project_proposal",
+  "collaboration",
+  "partnership",
+  "general",
 ] as const;
 export type InquiryCategory = (typeof INQUIRY_CATEGORIES)[number];
 
 export const INQUIRY_STATUSES = [
-  'new',
-  'reviewing',
-  'qualified',
-  'in_discussion',
-  'proposal_sent',
-  'accepted',
-  'rejected',
-  'archived',
+  "new",
+  "reviewing",
+  "qualified",
+  "in_discussion",
+  "proposal_sent",
+  "accepted",
+  "rejected",
+  "archived",
 ] as const;
 export type InquiryStatus = (typeof INQUIRY_STATUSES)[number];
 
-export const PRIORITIES = ['low', 'medium', 'high', 'urgent'] as const;
+export const PRIORITIES = ["low", "medium", "high", "urgent"] as const;
 export type Priority = (typeof PRIORITIES)[number];
 
-export const NOTE_KINDS = ['internal_note', 'follow_up', 'status_change'] as const;
+export const NOTE_KINDS = [
+  "internal_note",
+  "follow_up",
+  "status_change",
+] as const;
 export type InquiryNoteKind = (typeof NOTE_KINDS)[number];
 
 export const PROJECT_DISCIPLINES = [
-  'connect',
-  'host',
-  'build',
-  'run',
-  'radar',
-  'e-isp',
-  'calo',
-  'mixed',
+  "connect",
+  "host",
+  "build",
+  "run",
+  "radar",
+  "e-isp",
+  "calo",
+  "mixed",
 ] as const;
 export type ProjectDiscipline = (typeof PROJECT_DISCIPLINES)[number];
 
-export const PROJECT_STATUSES = ['planning', 'active', 'on_hold', 'completed', 'archived'] as const;
+export const PROJECT_STATUSES = [
+  "planning",
+  "active",
+  "on_hold",
+  "completed",
+  "archived",
+] as const;
 export type ProjectStatus = (typeof PROJECT_STATUSES)[number];
 
-export const TASK_KINDS = ['task', 'milestone'] as const;
+export const TASK_KINDS = ["task", "milestone"] as const;
 export type TaskKind = (typeof TASK_KINDS)[number];
 
-export const TASK_STATUSES = ['todo', 'in_progress', 'review', 'done', 'blocked'] as const;
+export const TASK_STATUSES = [
+  "todo",
+  "in_progress",
+  "review",
+  "done",
+  "blocked",
+] as const;
 export type TaskStatus = (typeof TASK_STATUSES)[number];
 
 export const PUBLIC_INQUIRY_STATUS_LABELS = [
-  'Received',
-  'Under Review',
-  'Proposal Sent',
-  'Active Project',
-  'Archived',
+  "Received",
+  "Under Review",
+  "Proposal Sent",
+  "Active Project",
+  "Archived",
 ] as const;
-export type InquiryPublicStatusLabel = (typeof PUBLIC_INQUIRY_STATUS_LABELS)[number];
+export type InquiryPublicStatusLabel =
+  (typeof PUBLIC_INQUIRY_STATUS_LABELS)[number];
 
-export const BOOTSTRAPPED_OWNER_EMAIL = 'mohammedrezzafahlevi@gmail.com';
+export const BOOTSTRAPPED_OWNER_EMAIL = "mohammedrezzafahlevi@gmail.com";
 
 export interface AdminActor {
   uid: string;
   email: string;
   displayName: string;
-  role: 'owner' | 'admin';
+  role: "owner" | "admin";
 }
 
 export interface AdminProfile {
   uid: string;
   email: string;
   displayName: string;
-  role: 'owner' | 'admin';
+  role: "owner" | "admin";
   active: boolean;
   createdAt: string;
   updatedAt: string;
@@ -78,7 +95,7 @@ export interface AdminProfileUpsertInput {
   uid: string;
   email: string;
   displayName: string;
-  role: 'owner' | 'admin';
+  role: "owner" | "admin";
   active: boolean;
 }
 
@@ -114,7 +131,7 @@ export interface Inquiry {
   budgetRange: string;
   timeline: string;
   message: string;
-  locale: 'en' | 'id';
+  locale: "en" | "id";
   status: InquiryStatus;
   priority: Priority;
   assignedTo: string;
@@ -124,9 +141,9 @@ export interface Inquiry {
 
 export interface InquiryQueryFilter {
   search?: string;
-  status?: InquiryStatus | 'all' | 'open';
-  category?: InquiryCategory | 'all';
-  priority?: Priority | 'all';
+  status?: InquiryStatus | "all" | "open";
+  category?: InquiryCategory | "all";
+  priority?: Priority | "all";
 }
 
 export interface PublicInquiryPayload {
@@ -139,7 +156,7 @@ export interface PublicInquiryPayload {
   budgetRange?: string;
   timeline?: string;
   message: string;
-  locale: 'en' | 'id';
+  locale: "en" | "id";
   website?: string; // Honeypot field — must stay empty
 }
 
@@ -155,10 +172,10 @@ export interface ValidatedPublicInquiry {
   budgetRange: string;
   timeline: string;
   message: string;
-  locale: 'en' | 'id';
-  status: 'new';
-  priority: 'medium';
-  assignedTo: '';
+  locale: "en" | "id";
+  status: "new";
+  priority: "medium";
+  assignedTo: "";
 }
 
 export interface InquiryUpdateInput {
@@ -297,25 +314,26 @@ export function isValidEntityId(id: string): boolean {
 }
 
 export function cleanText(value: unknown, maxLength: number): string {
-  if (typeof value !== 'string') return '';
-  return value.replace(/\r\n/g, '\n').trim().slice(0, maxLength);
+  if (typeof value !== "string") return "";
+  return value.replace(/\r\n/g, "\n").trim().slice(0, maxLength);
 }
 
 export function generateEntityId(prefix: string): string {
-  const safePrefix = prefix.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 12) || 'rec';
+  const safePrefix =
+    prefix.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 12) || "rec";
   const ts = Date.now().toString(36);
   const rand = Math.random().toString(36).slice(2, 10);
   return `${safePrefix}_${ts}_${rand}`;
 }
 
-export function generateReferenceCode(prefix = 'AVT'): string {
+export function generateReferenceCode(prefix = "AVT"): string {
   const year = new Date().getUTCFullYear();
   const rand = Math.random()
     .toString(36)
     .toUpperCase()
-    .replace(/[^A-Z0-9]/g, '')
+    .replace(/[^A-Z0-9]/g, "")
     .slice(0, 4)
-    .padEnd(4, 'X');
+    .padEnd(4, "X");
   return `${prefix}-${year}-${rand}`;
 }
 
@@ -323,36 +341,48 @@ export function generateProjectCode(): string {
   const rand = Math.random()
     .toString(36)
     .toUpperCase()
-    .replace(/[^A-Z0-9]/g, '')
+    .replace(/[^A-Z0-9]/g, "")
     .slice(0, 4)
-    .padEnd(4, '0');
+    .padEnd(4, "0");
   return `PRJ-${rand}`;
 }
 
 export function validatePublicInquiryInput(
-  raw: Record<string, unknown>
-): { ok: true; data: ValidatedPublicInquiry } | { ok: false; error: string; field?: string } {
+  raw: Record<string, unknown>,
+):
+  | { ok: true; data: ValidatedPublicInquiry }
+  | { ok: false; error: string; field?: string } {
   const honeypot = cleanText(raw.website, 120);
   if (honeypot.length > 0) {
-    return { ok: false, error: 'Invalid submission detected.' };
+    return { ok: false, error: "Invalid submission detected." };
   }
 
   const name = cleanText(raw.name, 120);
   if (name.length < 2) {
-    return { ok: false, field: 'name', error: 'Name must be at least 2 characters.' };
+    return {
+      ok: false,
+      field: "name",
+      error: "Name must be at least 2 characters.",
+    };
   }
 
   const email = cleanText(raw.email, 200).toLowerCase();
   if (email.length < 5 || !EMAIL_RE.test(email)) {
-    return { ok: false, field: 'email', error: 'Provide a valid email address.' };
+    return {
+      ok: false,
+      field: "email",
+      error: "Provide a valid email address.",
+    };
   }
 
   const categoryRaw = cleanText(raw.category, 40);
-  const category: InquiryCategory = (INQUIRY_CATEGORIES as readonly string[]).includes(categoryRaw)
+  const category: InquiryCategory = (
+    INQUIRY_CATEGORIES as readonly string[]
+  ).includes(categoryRaw)
     ? (categoryRaw as InquiryCategory)
-    : 'contact';
+    : "contact";
 
-  const topic = cleanText(raw.topic, 120) || 'General';
+  const topic = cleanText(raw.topic, 120) || "General";
   const organization = cleanText(raw.organization, 160);
   const projectScope = cleanText(raw.projectScope, 300);
   const budgetRange = cleanText(raw.budgetRange, 80);
@@ -361,18 +391,18 @@ export function validatePublicInquiryInput(
   if (message.length < 10) {
     return {
       ok: false,
-      field: 'message',
-      error: 'Message must be at least 10 characters so we have real context.',
+      field: "message",
+      error: "Message must be at least 10 characters so we have real context.",
     };
   }
 
-  const locale: 'en' | 'id' = raw.locale === 'id' ? 'id' : 'en';
+  const locale: "en" | "id" = raw.locale === "id" ? "id" : "en";
 
   return {
     ok: true,
     data: {
-      id: generateEntityId('inq'),
-      referenceCode: generateReferenceCode('AVT'),
+      id: generateEntityId("inq"),
+      referenceCode: generateReferenceCode("AVT"),
       name,
       email,
       organization,
@@ -383,37 +413,39 @@ export function validatePublicInquiryInput(
       timeline,
       message,
       locale,
-      status: 'new',
-      priority: 'medium',
-      assignedTo: '',
+      status: "new",
+      priority: "medium",
+      assignedTo: "",
     },
   };
 }
 
 export function validateProjectCreateInput(
-  raw: ProjectCreateInput
-): { ok: true; data: Required<ProjectCreateInput> } | { ok: false; error: string } {
+  raw: ProjectCreateInput,
+):
+  | { ok: true; data: Required<ProjectCreateInput> }
+  | { ok: false; error: string } {
   const title = cleanText(raw.title, 160);
   if (title.length < 2) {
-    return { ok: false, error: 'Project title must be at least 2 characters.' };
+    return { ok: false, error: "Project title must be at least 2 characters." };
   }
   const clientName = cleanText(raw.clientName, 160);
   if (clientName.length < 1) {
-    return { ok: false, error: 'Client or internal owner name is required.' };
+    return { ok: false, error: "Client or internal owner name is required." };
   }
-  const discipline: ProjectDiscipline = (PROJECT_DISCIPLINES as readonly string[]).includes(
-    raw.discipline
-  )
+  const discipline: ProjectDiscipline = (
+    PROJECT_DISCIPLINES as readonly string[]
+  ).includes(raw.discipline)
     ? raw.discipline
-    : 'mixed';
+    : "mixed";
   const status: ProjectStatus =
     raw.status && (PROJECT_STATUSES as readonly string[]).includes(raw.status)
       ? raw.status
-      : 'planning';
+      : "planning";
   const priority: Priority =
     raw.priority && (PRIORITIES as readonly string[]).includes(raw.priority)
       ? raw.priority
-      : 'medium';
+      : "medium";
 
   return {
     ok: true,
@@ -432,19 +464,26 @@ export function validateProjectCreateInput(
 }
 
 export function validateTaskCreateInput(
-  raw: ProjectTaskCreateInput
-): { ok: true; data: Required<ProjectTaskCreateInput> } | { ok: false; error: string } {
+  raw: ProjectTaskCreateInput,
+):
+  | { ok: true; data: Required<ProjectTaskCreateInput> }
+  | { ok: false; error: string } {
   const title = cleanText(raw.title, 200);
   if (title.length < 2) {
-    return { ok: false, error: 'Task or milestone title must be at least 2 characters.' };
+    return {
+      ok: false,
+      error: "Task or milestone title must be at least 2 characters.",
+    };
   }
-  const kind: TaskKind = raw.kind === 'milestone' ? 'milestone' : 'task';
+  const kind: TaskKind = raw.kind === "milestone" ? "milestone" : "task";
   const status: TaskStatus =
-    raw.status && (TASK_STATUSES as readonly string[]).includes(raw.status) ? raw.status : 'todo';
+    raw.status && (TASK_STATUSES as readonly string[]).includes(raw.status)
+      ? raw.status
+      : "todo";
   const priority: Priority =
     raw.priority && (PRIORITIES as readonly string[]).includes(raw.priority)
       ? raw.priority
-      : 'medium';
+      : "medium";
 
   return {
     ok: true,
@@ -462,7 +501,7 @@ export function validateTaskCreateInput(
 
 export function computeProjectProgress(
   tasks: readonly ProjectTask[],
-  todayIso?: string
+  todayIso?: string,
 ): ProjectProgressSummary {
   const today = (todayIso ?? new Date().toISOString()).slice(0, 10);
   let done = 0;
@@ -473,16 +512,21 @@ export function computeProjectProgress(
   let overdue = 0;
 
   for (const task of tasks) {
-    if (task.kind === 'milestone') {
+    if (task.kind === "milestone") {
       milestonesTotal++;
-      if (task.status === 'done') milestonesDone++;
+      if (task.status === "done") milestonesDone++;
     }
-    if (task.status === 'done') {
+    if (task.status === "done") {
       done++;
     } else {
-      if (task.status === 'in_progress' || task.status === 'review') inProgress++;
-      if (task.status === 'blocked') blocked++;
-      if (task.dueDate && task.dueDate.length >= 10 && task.dueDate.slice(0, 10) < today) {
+      if (task.status === "in_progress" || task.status === "review")
+        inProgress++;
+      if (task.status === "blocked") blocked++;
+      if (
+        task.dueDate &&
+        task.dueDate.length >= 10 &&
+        task.dueDate.slice(0, 10) < today
+      ) {
         overdue++;
       }
     }
@@ -490,26 +534,44 @@ export function computeProjectProgress(
 
   const total = tasks.length;
   const percent = total === 0 ? 0 : Math.round((done / total) * 100);
-  return { total, done, inProgress, blocked, milestonesTotal, milestonesDone, overdue, percent };
+  return {
+    total,
+    done,
+    inProgress,
+    blocked,
+    milestonesTotal,
+    milestonesDone,
+    overdue,
+    percent,
+  };
 }
 
 export function filterInquiries(
   inquiries: readonly Inquiry[],
-  opts: InquiryQueryFilter
+  opts: InquiryQueryFilter,
 ): Inquiry[] {
-  const q = (opts.search ?? '').trim().toLowerCase();
+  const q = (opts.search ?? "").trim().toLowerCase();
   return inquiries.filter((item) => {
-    if (opts.status && opts.status !== 'all') {
-      if (opts.status === 'open') {
-        if (item.status === 'archived' || item.status === 'rejected') return false;
+    if (opts.status && opts.status !== "all") {
+      if (opts.status === "open") {
+        if (item.status === "archived" || item.status === "rejected")
+          return false;
       } else if (item.status !== opts.status) {
         return false;
       }
     }
-    if (opts.category && opts.category !== 'all' && item.category !== opts.category) {
+    if (
+      opts.category &&
+      opts.category !== "all" &&
+      item.category !== opts.category
+    ) {
       return false;
     }
-    if (opts.priority && opts.priority !== 'all' && item.priority !== opts.priority) {
+    if (
+      opts.priority &&
+      opts.priority !== "all" &&
+      item.priority !== opts.priority
+    ) {
       return false;
     }
     if (!q) return true;
@@ -523,7 +585,7 @@ export function filterInquiries(
       item.assignedTo,
       item.message,
     ]
-      .join(' ')
+      .join(" ")
       .toLowerCase();
     return haystack.includes(q);
   });
@@ -533,18 +595,29 @@ export function filterProjects(
   projects: readonly Project[],
   opts: {
     search?: string;
-    status?: ProjectStatus | 'all';
-    discipline?: ProjectDiscipline | 'all';
-  }
+    status?: ProjectStatus | "all";
+    discipline?: ProjectDiscipline | "all";
+  },
 ): Project[] {
-  const q = (opts.search ?? '').trim().toLowerCase();
+  const q = (opts.search ?? "").trim().toLowerCase();
   return projects.filter((item) => {
-    if (opts.status && opts.status !== 'all' && item.status !== opts.status) return false;
-    if (opts.discipline && opts.discipline !== 'all' && item.discipline !== opts.discipline)
+    if (opts.status && opts.status !== "all" && item.status !== opts.status)
+      return false;
+    if (
+      opts.discipline &&
+      opts.discipline !== "all" &&
+      item.discipline !== opts.discipline
+    )
       return false;
     if (!q) return true;
-    const haystack = [item.code, item.title, item.clientName, item.ownerName, item.summary]
-      .join(' ')
+    const haystack = [
+      item.code,
+      item.title,
+      item.clientName,
+      item.ownerName,
+      item.summary,
+    ]
+      .join(" ")
       .toLowerCase();
     return haystack.includes(q);
   });
@@ -552,47 +625,71 @@ export function filterProjects(
 
 export function mapTopicToDiscipline(topic: string): ProjectDiscipline {
   const lower = topic.toLowerCase();
-  if (lower.includes('radar') || lower.includes('dns') || lower.includes('telemetry'))
-    return 'radar';
   if (
-    lower.includes('e-isp') ||
-    lower.includes('eisp') ||
-    lower.includes('billing') ||
-    lower.includes('qris') ||
-    lower.includes('isolir')
+    lower.includes("radar") ||
+    lower.includes("dns") ||
+    lower.includes("telemetry")
   )
-    return 'e-isp';
+    return "radar";
   if (
-    lower.includes('calo') ||
-    lower.includes('moe') ||
-    lower.includes('ai gateway') ||
-    lower.includes('llm')
+    lower.includes("e-isp") ||
+    lower.includes("eisp") ||
+    lower.includes("billing") ||
+    lower.includes("qris") ||
+    lower.includes("isolir")
   )
-    return 'calo';
-  if (lower.includes('connect') || lower.includes('mikrotik') || lower.includes('network'))
-    return 'connect';
-  if (lower.includes('host') || lower.includes('server') || lower.includes('vps')) return 'host';
-  if (lower.includes('build') || lower.includes('software') || lower.includes('web'))
-    return 'build';
-  if (lower.includes('run') || lower.includes('support') || lower.includes('audit')) return 'run';
-  return 'mixed';
+    return "e-isp";
+  if (
+    lower.includes("calo") ||
+    lower.includes("moe") ||
+    lower.includes("ai gateway") ||
+    lower.includes("llm")
+  )
+    return "calo";
+  if (
+    lower.includes("connect") ||
+    lower.includes("mikrotik") ||
+    lower.includes("network")
+  )
+    return "connect";
+  if (
+    lower.includes("host") ||
+    lower.includes("server") ||
+    lower.includes("vps")
+  )
+    return "host";
+  if (
+    lower.includes("build") ||
+    lower.includes("software") ||
+    lower.includes("web")
+  )
+    return "build";
+  if (
+    lower.includes("run") ||
+    lower.includes("support") ||
+    lower.includes("audit")
+  )
+    return "run";
+  return "mixed";
 }
 
-export function mapInquiryStatusToPublicLabel(status: InquiryStatus): InquiryPublicStatusLabel {
+export function mapInquiryStatusToPublicLabel(
+  status: InquiryStatus,
+): InquiryPublicStatusLabel {
   switch (status) {
-    case 'new':
-      return 'Received';
-    case 'reviewing':
-    case 'qualified':
-    case 'in_discussion':
-      return 'Under Review';
-    case 'proposal_sent':
-      return 'Proposal Sent';
-    case 'accepted':
-      return 'Active Project';
-    case 'rejected':
-    case 'archived':
-      return 'Archived';
+    case "new":
+      return "Received";
+    case "reviewing":
+    case "qualified":
+    case "in_discussion":
+      return "Under Review";
+    case "proposal_sent":
+      return "Proposal Sent";
+    case "accepted":
+      return "Active Project";
+    case "rejected":
+    case "archived":
+      return "Archived";
   }
 }
 
@@ -605,8 +702,8 @@ export function isValidLookupHash(hash: string): boolean {
 export function generateLookupToken(byteLength = 16): string {
   const bytes = new Uint8Array(byteLength);
   if (
-    typeof globalThis.crypto !== 'undefined' &&
-    typeof globalThis.crypto.getRandomValues === 'function'
+    typeof globalThis.crypto !== "undefined" &&
+    typeof globalThis.crypto.getRandomValues === "function"
   ) {
     globalThis.crypto.getRandomValues(bytes);
   } else {
@@ -614,36 +711,39 @@ export function generateLookupToken(byteLength = 16): string {
       bytes[i] = Math.floor(Math.random() * 256);
     }
   }
-  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 export async function computeInquiryLookupHash(
   referenceCode: string,
-  lookupToken: string
+  lookupToken: string,
 ): Promise<string> {
   const normalized = `${cleanText(referenceCode, 32).toUpperCase()}:${cleanText(lookupToken, 128)}`;
   const encoded = new TextEncoder().encode(normalized);
-  const digest = await globalThis.crypto.subtle.digest('SHA-256', encoded);
-  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
+  const digest = await globalThis.crypto.subtle.digest("SHA-256", encoded);
+  return Array.from(new Uint8Array(digest), (b) =>
+    b.toString(16).padStart(2, "0"),
+  ).join("");
 }
 
 export function validateAdminProfileInput(
-  raw: AdminProfileUpsertInput
+  raw: AdminProfileUpsertInput,
 ): { ok: true; data: AdminProfileUpsertInput } | { ok: false; error: string } {
   const uid = cleanText(raw.uid, 128);
   if (!isValidEntityId(uid)) {
-    return { ok: false, error: 'Invalid admin uid.' };
+    return { ok: false, error: "Invalid admin uid." };
   }
   const email = cleanText(raw.email, 200).toLowerCase();
   if (email.length < 5 || !EMAIL_RE.test(email)) {
-    return { ok: false, error: 'Provide a valid admin email address.' };
+    return { ok: false, error: "Provide a valid admin email address." };
   }
   const displayName = cleanText(raw.displayName, 120);
   if (displayName.length < 1) {
-    return { ok: false, error: 'Admin display name is required.' };
+    return { ok: false, error: "Admin display name is required." };
   }
-  const role: 'owner' | 'admin' = raw.role === 'owner' ? 'owner' : 'admin';
-  const active = email === BOOTSTRAPPED_OWNER_EMAIL ? true : Boolean(raw.active);
+  const role: "owner" | "admin" = raw.role === "owner" ? "owner" : "admin";
+  const active =
+    email === BOOTSTRAPPED_OWNER_EMAIL ? true : Boolean(raw.active);
   return {
     ok: true,
     data: {
@@ -656,26 +756,29 @@ export function validateAdminProfileInput(
   };
 }
 
-export function canDeactivateAdmin(targetEmail: string, active: boolean): boolean {
+export function canDeactivateAdmin(
+  targetEmail: string,
+  active: boolean,
+): boolean {
   if (active) return true;
   return targetEmail.trim().toLowerCase() !== BOOTSTRAPPED_OWNER_EMAIL;
 }
 
 export const INQUIRY_STATUS_LABELS: Record<InquiryStatus, string> = {
-  new: 'New',
-  reviewing: 'Reviewing',
-  qualified: 'Qualified',
-  in_discussion: 'In Discussion',
-  proposal_sent: 'Proposal Sent',
-  accepted: 'Accepted',
-  rejected: 'Rejected',
-  archived: 'Archived',
+  new: "New",
+  reviewing: "Reviewing",
+  qualified: "Qualified",
+  in_discussion: "In Discussion",
+  proposal_sent: "Proposal Sent",
+  accepted: "Accepted",
+  rejected: "Rejected",
+  archived: "Archived",
 };
 
 export const INQUIRY_CATEGORY_LABELS: Record<InquiryCategory, string> = {
-  contact: 'Contact',
-  project_proposal: 'Project Proposal',
-  collaboration: 'Collaboration',
-  partnership: 'Partnership',
-  general: 'General',
+  contact: "Contact",
+  project_proposal: "Project Proposal",
+  collaboration: "Collaboration",
+  partnership: "Partnership",
+  general: "General",
 };

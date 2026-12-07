@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
-import { ArrowUpRight, Check, Copy, RotateCcw } from 'lucide-react';
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
+import { ArrowUpRight, Check, Copy, RotateCcw } from "lucide-react";
 import {
   ADMIN_ONBOARDING_STEPS,
   AVATAR_RED_LINES,
@@ -16,24 +16,29 @@ import {
   serializeOnboardingProgress,
   type HandbookChapterId,
   type OnboardingStepItem,
-} from '@/lib/about-handbook';
-import { localizedPath, type Locale } from '@/lib/i18n';
-import { BrandAssetPack } from '@/components/about/brand-asset-pack';
+} from "@/lib/about-handbook";
+import { localizedPath, type Locale } from "@/lib/i18n";
+import { BrandAssetPack } from "@/components/about/brand-asset-pack";
 
-const PROGRESS_STORAGE_KEY = 'avatar_onboarding_progress_v1';
+const PROGRESS_STORAGE_KEY = "avatar_onboarding_progress_v1";
 
 export function AboutHandbookView({ locale }: { locale: Locale }) {
-  const isId = locale === 'id';
+  const isId = locale === "id";
   const hero = useMemo(() => getHandbookHeroCopy(locale), [locale]);
   const redLines = AVATAR_RED_LINES[locale];
 
-  const [activeChapter, setActiveChapter] = useState<HandbookChapterId>('story');
+  const [activeChapter, setActiveChapter] =
+    useState<HandbookChapterId>("story");
   const [readProgress, setReadProgress] = useState(0);
-  const [completedSteps, setCompletedSteps] = useState<Record<string, boolean>>({});
+  const [completedSteps, setCompletedSteps] = useState<Record<string, boolean>>(
+    {},
+  );
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   useEffect(() => {
-    const saved = parseOnboardingProgress(window.localStorage.getItem(PROGRESS_STORAGE_KEY));
+    const saved = parseOnboardingProgress(
+      window.localStorage.getItem(PROGRESS_STORAGE_KEY),
+    );
     setCompletedSteps(saved);
   }, []);
 
@@ -52,13 +57,14 @@ export function AboutHandbookView({ locale }: { locale: Locale }) {
           setActiveChapter(visible[0].target.id as HandbookChapterId);
         }
       },
-      { rootMargin: '-18% 0px -65% 0px', threshold: [0.05, 0.25, 0.5] }
+      { rootMargin: "-18% 0px -65% 0px", threshold: [0.05, 0.25, 0.5] },
     );
 
     elements.forEach((el) => observer.observe(el));
 
     function onScroll() {
-      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+      const scrollable =
+        document.documentElement.scrollHeight - window.innerHeight;
       if (scrollable <= 0) {
         setReadProgress(0);
         return;
@@ -67,27 +73,30 @@ export function AboutHandbookView({ locale }: { locale: Locale }) {
     }
 
     onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       observer.disconnect();
-      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener("scroll", onScroll);
     };
   }, []);
 
   const userProgress = useMemo(
     () => calculateChecklistProgress(USER_ONBOARDING_STEPS, completedSteps),
-    [completedSteps]
+    [completedSteps],
   );
   const adminProgress = useMemo(
     () => calculateChecklistProgress(ADMIN_ONBOARDING_STEPS, completedSteps),
-    [completedSteps]
+    [completedSteps],
   );
 
   function toggleStep(stepId: string) {
     setCompletedSteps((prev) => {
       const next = { ...prev, [stepId]: !prev[stepId] };
       try {
-        window.localStorage.setItem(PROGRESS_STORAGE_KEY, serializeOnboardingProgress(next));
+        window.localStorage.setItem(
+          PROGRESS_STORAGE_KEY,
+          serializeOnboardingProgress(next),
+        );
       } catch {
         // Ignore storage errors in private contexts
       }
@@ -102,7 +111,10 @@ export function AboutHandbookView({ locale }: { locale: Locale }) {
         delete next[s.id];
       }
       try {
-        window.localStorage.setItem(PROGRESS_STORAGE_KEY, serializeOnboardingProgress(next));
+        window.localStorage.setItem(
+          PROGRESS_STORAGE_KEY,
+          serializeOnboardingProgress(next),
+        );
       } catch {
         // Ignore storage errors in private contexts
       }
@@ -114,7 +126,10 @@ export function AboutHandbookView({ locale }: { locale: Locale }) {
     try {
       await navigator.clipboard.writeText(text);
       setCopiedKey(id);
-      window.setTimeout(() => setCopiedKey((cur) => (cur === id ? null : cur)), 1800);
+      window.setTimeout(
+        () => setCopiedKey((cur) => (cur === id ? null : cur)),
+        1800,
+      );
     } catch {
       // Ignore clipboard failures in sandboxed contexts
     }
@@ -135,18 +150,22 @@ export function AboutHandbookView({ locale }: { locale: Locale }) {
               {hero.title.map((line, i) => (
                 <span key={line}>
                   {i > 0 && <br />}
-                  {i === hero.title.length - 1 ? <em className="split-highlight">{line}</em> : line}
+                  {i === hero.title.length - 1 ? (
+                    <em className="split-highlight">{line}</em>
+                  ) : (
+                    line
+                  )}
                 </span>
               ))}
             </h1>
             <p className="hb-lead">{hero.lead}</p>
             <div className="hb-hero-actions">
               <a className="button button-dark" href="#user-onboarding">
-                {isId ? 'Mulai Onboarding' : 'Start Onboarding'}
+                {isId ? "Mulai Onboarding" : "Start Onboarding"}
                 <ArrowUpRight size={16} />
               </a>
               <a className="text-link" href="#asset-pack">
-                {isId ? 'Langsung ke Paket PNG' : 'Jump to PNG Brand Pack'}
+                {isId ? "Langsung ke Paket PNG" : "Jump to PNG Brand Pack"}
                 <ArrowUpRight size={15} />
               </a>
             </div>
@@ -158,8 +177,8 @@ export function AboutHandbookView({ locale }: { locale: Locale }) {
                 src="/brand/pack/art-avatar-workshop-16x9.png"
                 alt={
                   isId
-                    ? 'Ilustrasi risograph meja bengkel sistem independen AVATAR 06 derajat selatan'
-                    : 'Industrial risograph editorial print of the AVATAR 06°S independent systems workshop bench'
+                    ? "Ilustrasi risograph meja bengkel sistem independen AVATAR 06 derajat selatan"
+                    : "Industrial risograph editorial print of the AVATAR 06°S independent systems workshop bench"
                 }
                 width={1376}
                 height={768}
@@ -171,8 +190,8 @@ export function AboutHandbookView({ locale }: { locale: Locale }) {
               <span aria-hidden="true">·</span>
               <span>
                 {isId
-                  ? 'Meja Oprek 06°S — Cetak Risograph Merah, Perak & Tinta (AVT-ART-01)'
-                  : 'The 06°S Workshop Bench — Sang Saka Crimson, Silver & Ink Risograph (AVT-ART-01)'}
+                  ? "Meja Oprek 06°S — Cetak Risograph Merah, Perak & Tinta (AVT-ART-01)"
+                  : "The 06°S Workshop Bench — Sang Saka Crimson, Silver & Ink Risograph (AVT-ART-01)"}
               </span>
             </figcaption>
           </figure>
@@ -193,15 +212,23 @@ export function AboutHandbookView({ locale }: { locale: Locale }) {
       {/* Compact Sticky Chapter Jump Rail + Hairline Reading Progress */}
       <nav
         className="hb-chapter-rail"
-        aria-label={isId ? 'Navigasi bab panduan AVATAR' : 'AVATAR handbook chapter navigation'}
+        aria-label={
+          isId
+            ? "Navigasi bab panduan AVATAR"
+            : "AVATAR handbook chapter navigation"
+        }
       >
         <div className="hb-chapter-rail-inner">
           {HANDBOOK_CHAPTERS.map((ch) => (
             <a
               key={ch.id}
               href={`#${ch.id}`}
-              className={activeChapter === ch.id ? 'hb-chapter-link is-active' : 'hb-chapter-link'}
-              aria-current={activeChapter === ch.id ? 'location' : undefined}
+              className={
+                activeChapter === ch.id
+                  ? "hb-chapter-link is-active"
+                  : "hb-chapter-link"
+              }
+              aria-current={activeChapter === ch.id ? "location" : undefined}
               onClick={() => setActiveChapter(ch.id)}
             >
               <span className="hb-chapter-num">{ch.index}</span>
@@ -217,13 +244,21 @@ export function AboutHandbookView({ locale }: { locale: Locale }) {
       </nav>
 
       {/* CHAPTER 01: STORY & DNA */}
-      <section id="story" className="hb-section section-pad" aria-labelledby="hb-story-heading">
+      <section
+        id="story"
+        className="hb-section section-pad"
+        aria-labelledby="hb-story-heading"
+      >
         <div className="section-kicker">
-          <span>{isId ? '01 / CERITA & DNA AVATAR' : '01 / THE STORY & DNA OF AVATAR'}</span>
           <span>
             {isId
-              ? 'AGAK NAKAL DI GAYA · LURUS DI NIAT'
-              : 'CHEEKY IN STYLE · CLEAN HANDS IN THE WORK'}
+              ? "01 / CERITA & DNA AVATAR"
+              : "01 / THE STORY & DNA OF AVATAR"}
+          </span>
+          <span>
+            {isId
+              ? "AGAK NAKAL DI GAYA · LURUS DI NIAT"
+              : "CHEEKY IN STYLE · CLEAN HANDS IN THE WORK"}
           </span>
         </div>
 
@@ -243,24 +278,24 @@ export function AboutHandbookView({ locale }: { locale: Locale }) {
 
             <p className="hb-prose hb-dropcap">
               {isId
-                ? 'AVATAR adalah warung oprek sistem independen yang lahir di 06°S (Indonesia). Kami berdiri dari rasa gerah yang sederhana: terlalu banyak jaringan kantor yang hobi ngambek di jam penting, server yang tumbuh liar tanpa peta, tagihan RT/RW Net yang dipaksa sewa VPS mahal, sampai presentasi vendor 80 slide yang ujungnya tidak menyelesaikan masalah lapangan.'
-                : 'AVATAR is an independent systems workshop born at 06°S (Indonesia). We started from a plain frustration: too many office networks melting down mid-call, servers growing wild without a map, community ISPs forced into bloated cloud stacks, and 80-slide vendor theaters that never fix the actual mess.'}
+                ? "AVATAR adalah warung oprek sistem independen yang lahir di 06°S (Indonesia). Kami berdiri dari rasa gerah yang sederhana: terlalu banyak jaringan kantor yang hobi ngambek di jam penting, server yang tumbuh liar tanpa peta, tagihan RT/RW Net yang dipaksa sewa VPS mahal, sampai presentasi vendor 80 slide yang ujungnya tidak menyelesaikan masalah lapangan."
+                : "AVATAR is an independent systems workshop born at 06°S (Indonesia). We started from a plain frustration: too many office networks melting down mid-call, servers growing wild without a map, community ISPs forced into bloated cloud stacks, and 80-slide vendor theaters that never fix the actual mess."}
             </p>
             <p className="hb-prose">
               {isId
-                ? 'Jadi kami memilih jalur yang lebih membumi. Kami merakit perkakas sendiri yang langsung dipakai di lapangan (RADAR dan E-ISP), menyediakan layanan model AI publik yang jujur dan mudah dicoba siapa saja (CALO berbasis Mixture-of-Experts), sekaligus turun tangan langsung menggarap proyek jaringan, server rumah sendiri, perangkat lunak custom, hingga perawatan sistem.'
-                : 'So we took the grounded route. We forge our own field-tested tools (RADAR and E-ISP), run an honest public Mixture-of-Experts AI gateway anyone can test (CALO), and get hands-on with networks, private servers, custom software, and long-term operational care.'}
+                ? "Jadi kami memilih jalur yang lebih membumi. Kami merakit perkakas sendiri yang langsung dipakai di lapangan (RADAR dan E-ISP), menyediakan layanan model AI publik yang jujur dan mudah dicoba siapa saja (CALO berbasis Mixture-of-Experts), sekaligus turun tangan langsung menggarap proyek jaringan, server rumah sendiri, perangkat lunak custom, hingga perawatan sistem."
+                : "So we took the grounded route. We forge our own field-tested tools (RADAR and E-ISP), run an honest public Mixture-of-Experts AI gateway anyone can test (CALO), and get hands-on with networks, private servers, custom software, and long-term operational care."}
             </p>
             <p className="hb-prose">
               {isId
-                ? 'Kenapa gaya bahasa kami santai dan sedikit nakal? Karena rekayasa yang serius tidak butuh jas kaku. Tapi di balik tampang santai itu, kami memegang empat garis merah yang tidak pernah kami tawar—mulai dari etika privasi hingga kepemilikan penuh di tangan pengguna.'
-                : 'Why keep the voice playful and a little rogue? Because serious engineering does not need a stiff suit. Underneath the grin, four non-negotiable red lines govern every system we ship.'}
+                ? "Kenapa gaya bahasa kami santai dan sedikit nakal? Karena rekayasa yang serius tidak butuh jas kaku. Tapi di balik tampang santai itu, kami memegang empat garis merah yang tidak pernah kami tawar—mulai dari etika privasi hingga kepemilikan penuh di tangan pengguna."
+                : "Why keep the voice playful and a little rogue? Because serious engineering does not need a stiff suit. Underneath the grin, four non-negotiable red lines govern every system we ship."}
             </p>
 
             <blockquote className="hb-pullquote">
               {isId
-                ? '“Gaya boleh santai dan agak tengil di permukaan, tapi begitu memegang kepercayaan orang—tangan bersih, adab, dan hasil yang tahan uji adalah garis merah kami.”'
-                : '“The voice can stay cheeky on the surface, but the moment someone hands us their trust—clean hands, good manners, and engineering that holds up are our red line.”'}
+                ? "“Gaya boleh santai dan agak tengil di permukaan, tapi begitu memegang kepercayaan orang—tangan bersih, adab, dan hasil yang tahan uji adalah garis merah kami.”"
+                : "“The voice can stay cheeky on the surface, but the moment someone hands us their trust—clean hands, good manners, and engineering that holds up are our red line.”"}
             </blockquote>
           </div>
 
@@ -271,8 +306,8 @@ export function AboutHandbookView({ locale }: { locale: Locale }) {
                   src="/brand/pack/art-avatar-collector-emblem-1x1.png"
                   alt={
                     isId
-                      ? 'Cetakan risograph monolit Split-A Merah Perak edisi kolektor'
-                      : 'Collector risograph print of the Crimson and Silver Split-A monolith'
+                      ? "Cetakan risograph monolit Split-A Merah Perak edisi kolektor"
+                      : "Collector risograph print of the Crimson and Silver Split-A monolith"
                   }
                   width={1024}
                   height={1024}
@@ -285,23 +320,28 @@ export function AboutHandbookView({ locale }: { locale: Locale }) {
                 <span aria-hidden="true">·</span>
                 <span>
                   {isId
-                    ? 'Monolit Split-A 22° — separuh Merah Sang Saka untuk keberanian, separuh Perak Kapur untuk niat bersih.'
-                    : '22° Split-A Monolith — upper Sang Saka crimson for nerve, lower warm pearl-silver for clean intent.'}
+                    ? "Monolit Split-A 22° — separuh Merah Sang Saka untuk keberanian, separuh Perak Kapur untuk niat bersih."
+                    : "22° Split-A Monolith — upper Sang Saka crimson for nerve, lower warm pearl-silver for clean intent."}
                 </span>
               </figcaption>
             </figure>
 
             <div className="hb-margin-note">
               <span className="hb-margin-label">
-                {isId ? 'DUAL-LAYER HANDBOOK' : 'DUAL-LAYER HANDBOOK'}
+                {isId ? "DUAL-LAYER HANDBOOK" : "DUAL-LAYER HANDBOOK"}
               </span>
               <p>
                 {isId
-                  ? 'Setiap bab di halaman ini menggabungkan cerita santai untuk pembaca awam dengan checklist teknis rapi bagi engineer dan operator.'
-                  : 'Every chapter here pairs relaxed editorial prose for newcomers with crisp technical checklists for engineers and operators.'}
+                  ? "Setiap bab di halaman ini menggabungkan cerita santai untuk pembaca awam dengan checklist teknis rapi bagi engineer dan operator."
+                  : "Every chapter here pairs relaxed editorial prose for newcomers with crisp technical checklists for engineers and operators."}
               </p>
-              <Link href={localizedPath(locale, 'brand-studies')} className="text-link">
-                {isId ? 'Lihat studi awal Split-A' : 'Peek at early Split-A studies'}
+              <Link
+                href={localizedPath(locale, "brand-studies")}
+                className="text-link"
+              >
+                {isId
+                  ? "Lihat studi awal Split-A"
+                  : "Peek at early Split-A studies"}
                 <ArrowUpRight size={14} />
               </Link>
             </div>
@@ -320,13 +360,21 @@ export function AboutHandbookView({ locale }: { locale: Locale }) {
       </section>
 
       {/* CHAPTER 02: INSIDE THE ECOSYSTEM */}
-      <section id="ecosystem" className="hb-section section-pad" aria-labelledby="hb-eco-heading">
+      <section
+        id="ecosystem"
+        className="hb-section section-pad"
+        aria-labelledby="hb-eco-heading"
+      >
         <div className="section-kicker">
-          <span>{isId ? '02 / ISI EKOSISTEM AVATAR' : '02 / WHAT LIVES INSIDE AVATAR'}</span>
           <span>
             {isId
-              ? 'ALAT LOKAL · AI PUBLIK MoE · LAYANAN · OPERASI'
-              : 'LOCAL TOOLS · PUBLIC MoE AI · SERVICES · OPS'}
+              ? "02 / ISI EKOSISTEM AVATAR"
+              : "02 / WHAT LIVES INSIDE AVATAR"}
+          </span>
+          <span>
+            {isId
+              ? "ALAT LOKAL · AI PUBLIK MoE · LAYANAN · OPERASI"
+              : "LOCAL TOOLS · PUBLIC MoE AI · SERVICES · OPS"}
           </span>
         </div>
 
@@ -346,8 +394,8 @@ export function AboutHandbookView({ locale }: { locale: Locale }) {
           </h2>
           <p className="hb-prose">
             {isId
-              ? 'Kami memisahkan secara jujur mana perkakas yang memang dirancang jalan lokal di mesin lo (RADAR & E-ISP), mana layanan model AI publik di server kami tanpa perlu instal aplikasi lokal (CALO MoE), dan bagaimana layanan turun tangan serta konsol admin saling menyambung.'
-              : 'We draw a sharp, honest line between tools meant to run locally on your own hardware (RADAR & E-ISP), our hosted public Mixture-of-Experts AI model gateway (CALO — no local app), hands-on engineering services, and the internal operations console.'}
+              ? "Kami memisahkan secara jujur mana perkakas yang memang dirancang jalan lokal di mesin lo (RADAR & E-ISP), mana layanan model AI publik di server kami tanpa perlu instal aplikasi lokal (CALO MoE), dan bagaimana layanan turun tangan serta konsol admin saling menyambung."
+              : "We draw a sharp, honest line between tools meant to run locally on your own hardware (RADAR & E-ISP), our hosted public Mixture-of-Experts AI model gateway (CALO — no local app), hands-on engineering services, and the internal operations console."}
           </p>
         </div>
 
@@ -358,7 +406,11 @@ export function AboutHandbookView({ locale }: { locale: Locale }) {
               <div className="hb-eco-art">
                 <img
                   src={card.artSrc}
-                  alt={isId ? card.artAltId || card.name : card.artAltEn || card.name}
+                  alt={
+                    isId
+                      ? card.artAltId || card.name
+                      : card.artAltEn || card.name
+                  }
                   width={1200}
                   height={896}
                   loading="lazy"
@@ -375,11 +427,20 @@ export function AboutHandbookView({ locale }: { locale: Locale }) {
                   {card.name}
                   <span className="merah-dot">.</span>
                 </h3>
-                <p className="hb-eco-tagline">{isId ? card.taglineId : card.taglineEn}</p>
-                <p className="hb-eco-summary">{isId ? card.summaryId : card.summaryEn}</p>
+                <p className="hb-eco-tagline">
+                  {isId ? card.taglineId : card.taglineEn}
+                </p>
+                <p className="hb-eco-summary">
+                  {isId ? card.summaryId : card.summaryEn}
+                </p>
                 <div className="hb-eco-foot">
-                  <span className="hb-eco-runtime">{isId ? card.runtimeId : card.runtimeEn}</span>
-                  <Link href={localizedPath(locale, card.route)} className="text-link">
+                  <span className="hb-eco-runtime">
+                    {isId ? card.runtimeId : card.runtimeEn}
+                  </span>
+                  <Link
+                    href={localizedPath(locale, card.route)}
+                    className="text-link"
+                  >
                     {isId ? card.ctaId : card.ctaEn}
                     <ArrowUpRight size={14} />
                   </Link>
@@ -395,19 +456,19 @@ export function AboutHandbookView({ locale }: { locale: Locale }) {
             <div>
               <span className="hb-margin-label">
                 {isId
-                  ? 'ARSITEKTUR TRANSPARAN · AVATAR CALO MoE'
-                  : 'TRANSPARENT ARCHITECTURE · AVATAR CALO MoE'}
+                  ? "ARSITEKTUR TRANSPARAN · AVATAR CALO MoE"
+                  : "TRANSPARENT ARCHITECTURE · AVATAR CALO MoE"}
               </span>
               <h3>
                 {isId
-                  ? '5 Persona CALO Publik Berbasis Mixture-of-Experts (MoE)'
-                  : '5 Public CALO Personas Powered by Mixture-of-Experts (MoE)'}
+                  ? "5 Persona CALO Publik Berbasis Mixture-of-Experts (MoE)"
+                  : "5 Public CALO Personas Powered by Mixture-of-Experts (MoE)"}
               </h3>
             </div>
             <p>
               {isId
-                ? 'CALO hanya disediakan sebagai layanan model AI publik (web playground & API /v1)—tidak ada paket aplikasi lokal yang perlu lo pasang. Di balik layar, CALO bekerja jujur sebagai router Mixture-of-Experts: setiap alias sudah dikalibrasi ke jalur spesialisnya lengkap dengan jalur failover otomatis.'
-                : 'CALO is offered strictly as a hosted public AI model service (web playground & /v1 API)—no local application is distributed. Under the hood, CALO runs honestly as a Mixture-of-Experts router where each persona is calibrated to its dedicated specialist lane with automatic failover.'}
+                ? "CALO hanya disediakan sebagai layanan model AI publik (web playground & API /v1)—tidak ada paket aplikasi lokal yang perlu lo pasang. Di balik layar, CALO bekerja jujur sebagai router Mixture-of-Experts: setiap alias sudah dikalibrasi ke jalur spesialisnya lengkap dengan jalur failover otomatis."
+                : "CALO is offered strictly as a hosted public AI model service (web playground & /v1 API)—no local application is distributed. Under the hood, CALO runs honestly as a Mixture-of-Experts router where each persona is calibrated to its dedicated specialist lane with automatic failover."}
             </p>
           </div>
 
@@ -415,10 +476,12 @@ export function AboutHandbookView({ locale }: { locale: Locale }) {
             <table className="hb-moe-table">
               <thead>
                 <tr>
-                  <th>{isId ? 'ALIAS PUBLIK' : 'PUBLIC ALIAS'}</th>
-                  <th>{isId ? 'JALUR SPESIALIS MoE' : 'MoE SPECIALIST LANE'}</th>
-                  <th>{isId ? 'SPESIALITAS' : 'SPECIALTY'}</th>
-                  <th>{isId ? 'PALING PAS UNTUK' : 'BEST FOR'}</th>
+                  <th>{isId ? "ALIAS PUBLIK" : "PUBLIC ALIAS"}</th>
+                  <th>
+                    {isId ? "JALUR SPESIALIS MoE" : "MoE SPECIALIST LANE"}
+                  </th>
+                  <th>{isId ? "SPESIALITAS" : "SPECIALTY"}</th>
+                  <th>{isId ? "PALING PAS UNTUK" : "BEST FOR"}</th>
                 </tr>
               </thead>
               <tbody>
@@ -445,11 +508,20 @@ export function AboutHandbookView({ locale }: { locale: Locale }) {
                 <span>{isId ? card.kindLabelId : card.kindLabelEn}</span>
               </div>
               <h3>{card.name}</h3>
-              <p className="hb-eco-tagline">{isId ? card.taglineId : card.taglineEn}</p>
-              <p className="hb-eco-summary">{isId ? card.summaryId : card.summaryEn}</p>
+              <p className="hb-eco-tagline">
+                {isId ? card.taglineId : card.taglineEn}
+              </p>
+              <p className="hb-eco-summary">
+                {isId ? card.summaryId : card.summaryEn}
+              </p>
               <div className="hb-eco-foot">
-                <span className="hb-eco-runtime">{isId ? card.runtimeId : card.runtimeEn}</span>
-                <Link href={localizedPath(locale, card.route)} className="text-link">
+                <span className="hb-eco-runtime">
+                  {isId ? card.runtimeId : card.runtimeEn}
+                </span>
+                <Link
+                  href={localizedPath(locale, card.route)}
+                  className="text-link"
+                >
                   {isId ? card.ctaId : card.ctaEn}
                   <ArrowUpRight size={14} />
                 </Link>
@@ -462,7 +534,11 @@ export function AboutHandbookView({ locale }: { locale: Locale }) {
       {/* VISUAL JOURNEY BRIDGE */}
       <section
         className="hb-journey-banner section-pad"
-        aria-label={isId ? 'Diagram alur pengalaman AVATAR' : 'AVATAR experience flow diagram'}
+        aria-label={
+          isId
+            ? "Diagram alur pengalaman AVATAR"
+            : "AVATAR experience flow diagram"
+        }
       >
         <figure className="hb-wide-figure">
           <div className="hb-plate-frame">
@@ -470,8 +546,8 @@ export function AboutHandbookView({ locale }: { locale: Locale }) {
               src="/brand/pack/art-avatar-journey-16x9.png"
               alt={
                 isId
-                  ? 'Poster risograph empat tahap perjalanan pengguna AVATAR dari eksplorasi hingga konsol operasi'
-                  : 'Four-stage industrial risograph flow poster from discovery and live workbenches to brief intake and admin delivery'
+                  ? "Poster risograph empat tahap perjalanan pengguna AVATAR dari eksplorasi hingga konsol operasi"
+                  : "Four-stage industrial risograph flow poster from discovery and live workbenches to brief intake and admin delivery"
               }
               width={1376}
               height={768}
@@ -484,8 +560,8 @@ export function AboutHandbookView({ locale }: { locale: Locale }) {
             <span aria-hidden="true">·</span>
             <span>
               {isId
-                ? 'Empat Babak Pengalaman AVATAR: 01 Eksplorasi → 02 Uji Meja Kerja (RADAR/E-ISP/CALO) → 03 Kirim Brief & Kode REF → 04 Eksekusi di Konsol Admin.'
-                : 'Four Stages of the AVATAR Experience: 01 Discovery → 02 Live Workbenches (RADAR/E-ISP/CALO) → 03 Scoped Brief & REF Code → 04 Admin Console Delivery.'}
+                ? "Empat Babak Pengalaman AVATAR: 01 Eksplorasi → 02 Uji Meja Kerja (RADAR/E-ISP/CALO) → 03 Kirim Brief & Kode REF → 04 Eksekusi di Konsol Admin."
+                : "Four Stages of the AVATAR Experience: 01 Discovery → 02 Live Workbenches (RADAR/E-ISP/CALO) → 03 Scoped Brief & REF Code → 04 Admin Console Delivery."}
             </span>
           </figcaption>
         </figure>
@@ -495,10 +571,14 @@ export function AboutHandbookView({ locale }: { locale: Locale }) {
       <OnboardingTrackSection
         id="user-onboarding"
         kickerLeft={
-          isId ? '03 / PENGALAMAN & ONBOARDING USER' : '03 / USER EXPERIENCE & VISITOR ONBOARDING'
+          isId
+            ? "03 / PENGALAMAN & ONBOARDING USER"
+            : "03 / USER EXPERIENCE & VISITOR ONBOARDING"
         }
         kickerRight={
-          isId ? 'DARI KLIK PERTAMA SAMPAI SERAH TERIMA' : 'FROM FIRST VISIT TO CLEAN HANDOVER'
+          isId
+            ? "DARI KLIK PERTAMA SAMPAI SERAH TERIMA"
+            : "FROM FIRST VISIT TO CLEAN HANDOVER"
         }
         heading={
           isId ? (
@@ -515,8 +595,8 @@ export function AboutHandbookView({ locale }: { locale: Locale }) {
         }
         intro={
           isId
-            ? 'Seperti apa rasanya pertama kali mampir ke AVATAR? Mulai dari coba mainan interaktif di browser tanpa login sampai lempar brief proyek yang langsung tercatat rapi. Centang tiap langkah di bawah untuk melacak kesiapanmu—progres tersimpan otomatis di browser.'
-            : 'What does it actually feel like to land on AVATAR? Start by testing live browser workbenches with zero login walls, then drop a scoped brief with an instant tracking code. Tick off each step below—progress saves automatically in your browser.'
+            ? "Seperti apa rasanya pertama kali mampir ke AVATAR? Mulai dari coba mainan interaktif di browser tanpa login sampai lempar brief proyek yang langsung tercatat rapi. Centang tiap langkah di bawah untuk melacak kesiapanmu—progres tersimpan otomatis di browser."
+            : "What does it actually feel like to land on AVATAR? Start by testing live browser workbenches with zero login walls, then drop a scoped brief with an instant tracking code. Tick off each step below—progress saves automatically in your browser."
         }
         steps={USER_ONBOARDING_STEPS}
         progress={userProgress}
@@ -531,9 +611,15 @@ export function AboutHandbookView({ locale }: { locale: Locale }) {
       {/* CHAPTER 04: OPERATOR & ADMIN ONBOARDING */}
       <OnboardingTrackSection
         id="admin-onboarding"
-        kickerLeft={isId ? '04 / ONBOARDING OPERATOR & ADMIN' : '04 / OPERATOR & ADMIN ONBOARDING'}
+        kickerLeft={
+          isId
+            ? "04 / ONBOARDING OPERATOR & ADMIN"
+            : "04 / OPERATOR & ADMIN ONBOARDING"
+        }
         kickerRight={
-          isId ? 'RBAC TERVERIFIKASI · TRIAGE · DELIVERY' : 'VERIFIED RBAC · TRIAGE · DELIVERY'
+          isId
+            ? "RBAC TERVERIFIKASI · TRIAGE · DELIVERY"
+            : "VERIFIED RBAC · TRIAGE · DELIVERY"
         }
         heading={
           isId ? (
@@ -550,8 +636,8 @@ export function AboutHandbookView({ locale }: { locale: Locale }) {
         }
         intro={
           isId
-            ? 'Begitu brief dikirim dari halaman Kontak, tongkat estafet berpindah ke Konsol Operasi Internal (/[locale]/admin). Panduan dual-layer ini menjelaskan verifikasi akses RBAC Firebase, alur triage inquiry, catatan privat, hingga konversi satu klik ke papan proyek.'
-            : 'The moment a visitor submits a brief on Contact, the baton passes to the Internal Operations Console (/[locale]/admin). This dual-layer runbook covers Firebase RBAC sign-in, inquiry triage, isolated private notes, and one-click project delivery.'
+            ? "Begitu brief dikirim dari halaman Kontak, tongkat estafet berpindah ke Konsol Operasi Internal (/[locale]/admin). Panduan dual-layer ini menjelaskan verifikasi akses RBAC Firebase, alur triage inquiry, catatan privat, hingga konversi satu klik ke papan proyek."
+            : "The moment a visitor submits a brief on Contact, the baton passes to the Internal Operations Console (/[locale]/admin). This dual-layer runbook covers Firebase RBAC sign-in, inquiry triage, isolated private notes, and one-click project delivery."
         }
         steps={ADMIN_ONBOARDING_STEPS}
         progress={adminProgress}
@@ -571,26 +657,32 @@ export function AboutHandbookView({ locale }: { locale: Locale }) {
         <div className="hb-closing-inner">
           <div>
             <span className="hb-margin-label">
-              AVATAR · 06°S · {isId ? 'SIAP JALAN' : 'READY WHEN YOU ARE'}
+              AVATAR · 06°S · {isId ? "SIAP JALAN" : "READY WHEN YOU ARE"}
             </span>
             <h2>
               {isId
-                ? 'SUDAH KENAL DALEMANNYA. MAU MULAI DARI MANA?'
-                : 'NOW YOU KNOW THE BENCH. WHERE DO WE START?'}
+                ? "SUDAH KENAL DALEMANNYA. MAU MULAI DARI MANA?"
+                : "NOW YOU KNOW THE BENCH. WHERE DO WE START?"}
             </h2>
             <p>
               {isId
-                ? 'Coba langsung model publik CALO MoE, bongkar meja kerja RADAR × E-ISP, atau lempar langsung masalah jaringan & software yang lagi bikin pusing.'
-                : 'Jump straight into the public CALO MoE playground, test RADAR × E-ISP, or send over the network or software mess you want sorted.'}
+                ? "Coba langsung model publik CALO MoE, bongkar meja kerja RADAR × E-ISP, atau lempar langsung masalah jaringan & software yang lagi bikin pusing."
+                : "Jump straight into the public CALO MoE playground, test RADAR × E-ISP, or send over the network or software mess you want sorted."}
             </p>
           </div>
           <div className="hb-closing-actions">
-            <Link className="button button-dark" href={localizedPath(locale, 'contact')}>
-              {isId ? 'Lempar Brief Sekarang' : 'Drop a Brief Now'}
+            <Link
+              className="button button-dark"
+              href={localizedPath(locale, "contact")}
+            >
+              {isId ? "Lempar Brief Sekarang" : "Drop a Brief Now"}
               <ArrowUpRight size={16} />
             </Link>
-            <Link className="button button-outline" href={localizedPath(locale, 'admin')}>
-              {isId ? 'Masuk Konsol Admin' : 'Open Admin Console'}
+            <Link
+              className="button button-outline"
+              href={localizedPath(locale, "admin")}
+            >
+              {isId ? "Masuk Konsol Admin" : "Open Admin Console"}
               <ArrowUpRight size={15} />
             </Link>
           </div>
@@ -629,10 +721,14 @@ function OnboardingTrackSection({
   onReset: () => void;
   onCopy: (text: string, id: string) => Promise<void>;
 }) {
-  const isId = locale === 'id';
+  const isId = locale === "id";
 
   return (
-    <section id={id} className="hb-section section-pad" aria-labelledby={`${id}-heading`}>
+    <section
+      id={id}
+      className="hb-section section-pad"
+      aria-labelledby={`${id}-heading`}
+    >
       <div className="section-kicker">
         <span>{kickerLeft}</span>
         <span>{kickerRight}</span>
@@ -646,7 +742,7 @@ function OnboardingTrackSection({
 
         <div className="hb-progress-box" data-testid={`${id}-progress`}>
           <div className="hb-progress-meta">
-            <span>{isId ? 'PROGRES CHECKLIST' : 'CHECKLIST PROGRESS'}</span>
+            <span>{isId ? "PROGRES CHECKLIST" : "CHECKLIST PROGRESS"}</span>
             <strong>
               {progress.completed} / {progress.total} ({progress.percent}%)
             </strong>
@@ -658,17 +754,20 @@ function OnboardingTrackSection({
             aria-valuemin={0}
             aria-valuemax={100}
           >
-            <div className="hb-progress-fill" style={{ width: `${progress.percent}%` }} />
+            <div
+              className="hb-progress-fill"
+              style={{ width: `${progress.percent}%` }}
+            />
           </div>
           <div className="hb-progress-foot">
             <span>
               {progress.completed === progress.total
                 ? isId
-                  ? 'Semua langkah selesai.'
-                  : 'All steps completed.'
+                  ? "Semua langkah selesai."
+                  : "All steps completed."
                 : isId
-                  ? 'Tersimpan otomatis di browser ini.'
-                  : 'Saved automatically in this browser.'}
+                  ? "Tersimpan otomatis di browser ini."
+                  : "Saved automatically in this browser."}
             </span>
             <button
               type="button"
@@ -677,7 +776,7 @@ function OnboardingTrackSection({
               disabled={progress.completed === 0}
             >
               <RotateCcw size={12} aria-hidden="true" />
-              <span>{isId ? 'Reset' : 'Reset'}</span>
+              <span>{isId ? "Reset" : "Reset"}</span>
             </button>
           </div>
         </div>
@@ -691,14 +790,17 @@ function OnboardingTrackSection({
           const points = isId ? step.technicalPointsId : step.technicalPointsEn;
 
           return (
-            <li key={step.id} className={checked ? 'hb-step-card is-done' : 'hb-step-card'}>
+            <li
+              key={step.id}
+              className={checked ? "hb-step-card is-done" : "hb-step-card"}
+            >
               <div className="hb-step-check-col">
                 <label className="hb-step-checkbox-label">
                   <input
                     type="checkbox"
                     checked={checked}
                     onChange={() => onToggle(step.id)}
-                    aria-label={`${isId ? 'Tandai selesai langkah' : 'Mark complete step'} ${step.stepNumber}: ${title}`}
+                    aria-label={`${isId ? "Tandai selesai langkah" : "Mark complete step"} ${step.stepNumber}: ${title}`}
                   />
                   <span className="hb-step-num">{step.stepNumber}</span>
                 </label>
@@ -708,21 +810,27 @@ function OnboardingTrackSection({
                 <div className="hb-step-head">
                   <h3>{title}</h3>
                   <span className="hb-step-status">
-                    {checked ? (isId ? 'SELESAI' : 'DONE') : isId ? 'BELUM DICEK' : 'PENDING'}
+                    {checked
+                      ? isId
+                        ? "SELESAI"
+                        : "DONE"
+                      : isId
+                        ? "BELUM DICEK"
+                        : "PENDING"}
                   </span>
                 </div>
 
                 <div className="hb-step-dual">
                   <div className="hb-step-narrative">
                     <span className="hb-layer-label">
-                      {isId ? 'NARASI SINGKAT' : 'IN PLAIN WORDS'}
+                      {isId ? "NARASI SINGKAT" : "IN PLAIN WORDS"}
                     </span>
                     <p>{narrative}</p>
                   </div>
 
                   <div className="hb-step-tech">
                     <span className="hb-layer-label">
-                      {isId ? 'CHECKLIST TEKNIS' : 'TECHNICAL CHECKLIST'}
+                      {isId ? "CHECKLIST TEKNIS" : "TECHNICAL CHECKLIST"}
                     </span>
                     <ul>
                       {points.map((pt) => (
@@ -735,21 +843,27 @@ function OnboardingTrackSection({
                 {step.snippet ? (
                   <div className="hb-snippet-box">
                     <div className="hb-snippet-head">
-                      <span>{isId ? step.snippetLabelId : step.snippetLabelEn}</span>
+                      <span>
+                        {isId ? step.snippetLabelId : step.snippetLabelEn}
+                      </span>
                       <button
                         type="button"
                         className="hb-copy-btn"
                         onClick={() => void onCopy(step.snippet!, step.id)}
                       >
-                        {copiedKey === step.id ? <Check size={12} /> : <Copy size={12} />}
+                        {copiedKey === step.id ? (
+                          <Check size={12} />
+                        ) : (
+                          <Copy size={12} />
+                        )}
                         <span>
                           {copiedKey === step.id
                             ? isId
-                              ? 'Disalin'
-                              : 'Copied'
+                              ? "Disalin"
+                              : "Copied"
                             : isId
-                              ? 'Salin'
-                              : 'Copy'}
+                              ? "Salin"
+                              : "Copy"}
                         </span>
                       </button>
                     </div>
@@ -761,7 +875,10 @@ function OnboardingTrackSection({
 
                 {step.actionHref ? (
                   <div className="hb-step-action">
-                    <Link href={localizedPath(locale, step.actionHref)} className="text-link">
+                    <Link
+                      href={localizedPath(locale, step.actionHref)}
+                      className="text-link"
+                    >
                       {isId ? step.actionLabelId : step.actionLabelEn}
                       <ArrowUpRight size={14} />
                     </Link>

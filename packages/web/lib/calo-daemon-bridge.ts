@@ -1,4 +1,4 @@
-import { validateRadarDaemonUrl } from './workshop-utils';
+import { validateRadarDaemonUrl } from "./workshop-utils";
 
 export interface CaloDaemonEnv {
   apiUrl?: string;
@@ -11,7 +11,8 @@ export interface ForwardedCaloPayload {
 }
 
 export function isCaloDaemonConfigured(env?: CaloDaemonEnv): boolean {
-  const rawUrl = env?.apiUrl !== undefined ? env.apiUrl : process.env.CALO_API_URL;
+  const rawUrl =
+    env?.apiUrl !== undefined ? env.apiUrl : process.env.CALO_API_URL;
   return Boolean(validateRadarDaemonUrl(rawUrl));
 }
 
@@ -19,21 +20,23 @@ export async function tryCaloGoDaemon(
   path: string,
   init?: RequestInit,
   env?: CaloDaemonEnv,
-  timeoutMs = 2500
+  timeoutMs = 2500,
 ): Promise<Response | null> {
-  const rawUrl = env?.apiUrl !== undefined ? env.apiUrl : process.env.CALO_API_URL;
+  const rawUrl =
+    env?.apiUrl !== undefined ? env.apiUrl : process.env.CALO_API_URL;
   const baseUrl = validateRadarDaemonUrl(rawUrl);
   if (!baseUrl) return null;
 
-  const rawToken = env?.apiToken !== undefined ? env.apiToken : process.env.CALO_API_TOKEN;
-  const token = (rawToken || '').trim();
+  const rawToken =
+    env?.apiToken !== undefined ? env.apiToken : process.env.CALO_API_TOKEN;
+  const token = (rawToken || "").trim();
 
   const mergedHeaders = new Headers(init?.headers);
-  if (!mergedHeaders.has('Accept')) {
-    mergedHeaders.set('Accept', 'application/json');
+  if (!mergedHeaders.has("Accept")) {
+    mergedHeaders.set("Accept", "application/json");
   }
-  if (token && !mergedHeaders.has('Authorization')) {
-    mergedHeaders.set('Authorization', `Bearer ${token}`);
+  if (token && !mergedHeaders.has("Authorization")) {
+    mergedHeaders.set("Authorization", `Bearer ${token}`);
   }
 
   try {
@@ -49,21 +52,24 @@ export async function tryCaloGoDaemon(
 
 export async function forwardCaloDaemonJson(
   daemonRes: Response,
-  fallbackError: string
+  fallbackError: string,
 ): Promise<ForwardedCaloPayload> {
-  const data = (await daemonRes.json().catch(() => null)) as Record<string, unknown> | null;
+  const data = (await daemonRes.json().catch(() => null)) as Record<
+    string,
+    unknown
+  > | null;
   if (!daemonRes.ok) {
     const nestedErr =
-      data?.error && typeof data.error === 'object'
+      data?.error && typeof data.error === "object"
         ? (data.error as Record<string, unknown>)
         : null;
     const errMsg =
-      (typeof nestedErr?.message === 'string' && nestedErr.message.trim()) ||
-      (typeof data?.error === 'string' && data.error.trim()) ||
+      (typeof nestedErr?.message === "string" && nestedErr.message.trim()) ||
+      (typeof data?.error === "string" && data.error.trim()) ||
       fallbackError;
     const code =
-      (typeof nestedErr?.code === 'string' && nestedErr.code.trim()) ||
-      (typeof data?.code === 'string' && data.code.trim()) ||
+      (typeof nestedErr?.code === "string" && nestedErr.code.trim()) ||
+      (typeof data?.code === "string" && data.code.trim()) ||
       undefined;
     return {
       status: daemonRes.status,
@@ -76,6 +82,6 @@ export async function forwardCaloDaemonJson(
   }
   return {
     status: daemonRes.status,
-    body: { source: 'go-daemon', ...(data ?? {}) },
+    body: { source: "go-daemon", ...(data ?? {}) },
   };
 }

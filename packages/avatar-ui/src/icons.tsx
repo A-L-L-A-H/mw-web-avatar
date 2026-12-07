@@ -1,6 +1,7 @@
-import { AVATAR_BRAND_HEX } from './tokens';
+import { AVATAR_BRAND_HEX } from "./tokens";
 
-export type AvatarMarkVariant = 'standard' | 'reversed' | 'mono-ink' | 'mono-white' | 'compact';
+export type AvatarMarkVariant =
+  "standard" | "reversed" | "mono-ink" | "mono-white" | "compact";
 
 export interface AvatarMarkGlyphProps {
   className?: string;
@@ -19,14 +20,14 @@ export interface AvatarMarkGlyphProps {
 export function AvatarMarkGlyph({
   className,
   size = 34,
-  variant = 'standard',
+  variant = "standard",
   idPrefix,
-  label = 'AVATAR Split A mark',
+  label = "AVATAR Split A mark",
 }: AvatarMarkGlyphProps) {
-  const isReversed = variant === 'reversed';
-  const isMonoInk = variant === 'mono-ink';
-  const isMonoWhite = variant === 'mono-white';
-  const isCompact = variant === 'compact' || size <= 20;
+  const isReversed = variant === "reversed";
+  const isMonoInk = variant === "mono-ink";
+  const isMonoWhite = variant === "mono-white";
+  const isCompact = variant === "compact" || size <= 20;
 
   const topFill = isMonoInk
     ? AVATAR_BRAND_HEX.obsidian
@@ -49,7 +50,7 @@ export function AvatarMarkGlyph({
     : isMonoWhite
       ? AVATAR_BRAND_HEX.putih
       : isReversed
-        ? '#0D0E10'
+        ? "#0D0E10"
         : AVATAR_BRAND_HEX.obsidian;
 
   const routeBar = isMonoInk
@@ -66,7 +67,9 @@ export function AvatarMarkGlyph({
       ? AVATAR_BRAND_HEX.putih
       : topFill;
 
-  const clipKey = idPrefix ? `av-${idPrefix}-${variant}` : `av-split-${variant}`;
+  const clipKey = idPrefix
+    ? `av-${idPrefix}-${variant}`
+    : `av-split-${variant}`;
 
   return (
     <svg
@@ -102,27 +105,31 @@ export function AvatarMarkGlyph({
           <path
             d="M7 41 23.3 6h8.1L15.1 41H7Z"
             stroke={contour}
-            strokeWidth={isReversed ? '0.9' : '1.45'}
+            strokeWidth={isReversed ? "0.9" : "1.45"}
             strokeLinejoin="miter"
           />
           <path
             d="M25.1 6H34l13 35h-9L25.1 6Z"
             stroke={contour}
-            strokeWidth={isReversed ? '0.9' : '1.45'}
+            strokeWidth={isReversed ? "0.9" : "1.45"}
             strokeLinejoin="miter"
           />
         </>
       ) : null}
 
       <path
-        d={isCompact ? 'M14.5 26H37v8H11.5l3-8Z' : 'M16.1 26.8h20.4v6.8H12.9l3.2-6.8Z'}
+        d={
+          isCompact
+            ? "M14.5 26H37v8H11.5l3-8Z"
+            : "M16.1 26.8h20.4v6.8H12.9l3.2-6.8Z"
+        }
         fill={routeBar}
       />
       <rect
-        x={isCompact ? '33.2' : '33.5'}
-        y={isCompact ? '26' : '26.8'}
-        width={isCompact ? '5.2' : '4.4'}
-        height={isCompact ? '8' : '6.8'}
+        x={isCompact ? "33.2" : "33.5"}
+        y={isCompact ? "26" : "26.8"}
+        width={isCompact ? "5.2" : "4.4"}
+        height={isCompact ? "8" : "6.8"}
         fill={tipAccent}
       />
     </svg>
@@ -139,7 +146,7 @@ export interface AvatarGlyphProps {
 export function SplitSlashGlyph({
   size = 24,
   className,
-  accent = 'var(--merah)',
+  accent = "var(--merah)",
 }: AvatarGlyphProps) {
   return (
     <svg
@@ -151,7 +158,14 @@ export function SplitSlashGlyph({
       aria-hidden="true"
     >
       <path d="M8.5 20L14.2 4H17L11.3 20H8.5Z" fill={accent} />
-      <rect x="4" y="11" width="16" height="1.5" fill="currentColor" opacity="0.35" />
+      <rect
+        x="4"
+        y="11"
+        width="16"
+        height="1.5"
+        fill="currentColor"
+        opacity="0.35"
+      />
     </svg>
   );
 }
@@ -160,7 +174,7 @@ export function SplitSlashGlyph({
 export function RadarPulseGlyph({
   size = 24,
   className,
-  accent = 'var(--merah)',
+  accent = "var(--merah)",
 }: AvatarGlyphProps) {
   return (
     <svg
@@ -171,7 +185,14 @@ export function RadarPulseGlyph({
       className={className}
       aria-hidden="true"
     >
-      <rect x="2.5" y="2.5" width="19" height="19" stroke="currentColor" strokeWidth="1.5" />
+      <rect
+        x="2.5"
+        y="2.5"
+        width="19"
+        height="19"
+        stroke="currentColor"
+        strokeWidth="1.5"
+      />
       <line
         x1="2.5"
         y1="12"
@@ -200,7 +221,7 @@ export function RadarPulseGlyph({
 export function EispLedgerGlyph({
   size = 24,
   className,
-  accent = 'var(--merah)',
+  accent = "var(--merah)",
 }: AvatarGlyphProps) {
   return (
     <svg
@@ -211,10 +232,31 @@ export function EispLedgerGlyph({
       className={className}
       aria-hidden="true"
     >
-      <rect x="3" y="3" width="18" height="18" stroke="currentColor" strokeWidth="1.5" />
+      <rect
+        x="3"
+        y="3"
+        width="18"
+        height="18"
+        stroke="currentColor"
+        strokeWidth="1.5"
+      />
       <rect x="3" y="3" width="18" height="4.5" fill={accent} />
-      <line x1="6" y1="11.5" x2="14" y2="11.5" stroke="currentColor" strokeWidth="1.5" />
-      <line x1="6" y1="15.5" x2="11.5" y2="15.5" stroke="currentColor" strokeWidth="1.5" />
+      <line
+        x1="6"
+        y1="11.5"
+        x2="14"
+        y2="11.5"
+        stroke="currentColor"
+        strokeWidth="1.5"
+      />
+      <line
+        x1="6"
+        y1="15.5"
+        x2="11.5"
+        y2="15.5"
+        stroke="currentColor"
+        strokeWidth="1.5"
+      />
       <rect x="14.5" y="13.5" width="3.5" height="3.5" fill={accent} />
     </svg>
   );
@@ -224,7 +266,7 @@ export function EispLedgerGlyph({
 export function CaloSwitchGlyph({
   size = 24,
   className,
-  accent = 'var(--merah)',
+  accent = "var(--merah)",
 }: AvatarGlyphProps) {
   return (
     <svg
@@ -250,7 +292,7 @@ export function CaloSwitchGlyph({
 export function DatumCrosshairGlyph({
   size = 24,
   className,
-  accent = 'var(--merah)',
+  accent = "var(--merah)",
 }: AvatarGlyphProps) {
   return (
     <svg
@@ -261,9 +303,30 @@ export function DatumCrosshairGlyph({
       className={className}
       aria-hidden="true"
     >
-      <line x1="12" y1="2" x2="12" y2="22" stroke="currentColor" strokeWidth="1.2" />
-      <line x1="2" y1="12" x2="22" y2="12" stroke="currentColor" strokeWidth="1.2" />
-      <rect x="8" y="8" width="8" height="8" stroke="currentColor" strokeWidth="1.4" />
+      <line
+        x1="12"
+        y1="2"
+        x2="12"
+        y2="22"
+        stroke="currentColor"
+        strokeWidth="1.2"
+      />
+      <line
+        x1="2"
+        y1="12"
+        x2="22"
+        y2="12"
+        stroke="currentColor"
+        strokeWidth="1.2"
+      />
+      <rect
+        x="8"
+        y="8"
+        width="8"
+        height="8"
+        stroke="currentColor"
+        strokeWidth="1.4"
+      />
       <rect x="10.5" y="10.5" width="3" height="3" fill={accent} />
     </svg>
   );
@@ -273,7 +336,7 @@ export function DatumCrosshairGlyph({
 export function ShutterMarkGlyph({
   size = 24,
   className,
-  accent = 'var(--merah)',
+  accent = "var(--merah)",
 }: AvatarGlyphProps) {
   return (
     <svg

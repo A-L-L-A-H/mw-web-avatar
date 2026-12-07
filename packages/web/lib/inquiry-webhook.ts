@@ -1,15 +1,15 @@
-import { cleanText } from '@avatar/db';
+import { cleanText } from "@avatar/db";
 
 export interface InquiryWebhookPayload {
   referenceCode: string;
   category: string;
   topic: string;
   organization?: string;
-  locale: 'en' | 'id';
+  locale: "en" | "id";
 }
 
 export interface WebhookDispatchResult {
-  status: 'delivered' | 'unconfigured' | 'deduplicated' | 'failed';
+  status: "delivered" | "unconfigured" | "deduplicated" | "failed";
   referenceCode: string;
   attempts: number;
   httpStatus?: number;
@@ -67,7 +67,9 @@ export class InquiryWebhookDispatcher {
     }
   }
 
-  getDiagnostics(webhookUrl = process.env.AVATAR_ALERT_WEBHOOK_URL?.trim() || '') {
+  getDiagnostics(
+    webhookUrl = process.env.AVATAR_ALERT_WEBHOOK_URL?.trim() || "",
+  ) {
     return {
       configured: Boolean(webhookUrl),
       deduplicatedCacheSize: this.delivered.size,
@@ -78,14 +80,18 @@ export class InquiryWebhookDispatcher {
 
   async dispatch(
     raw: InquiryWebhookPayload,
-    opts?: WebhookDispatcherOptions
+    opts?: WebhookDispatcherOptions,
   ): Promise<WebhookDispatchResult> {
     const referenceCode = cleanText(raw.referenceCode, 32).toUpperCase();
-    const webhookUrl = (opts?.webhookUrl ?? process.env.AVATAR_ALERT_WEBHOOK_URL ?? '').trim();
+    const webhookUrl = (
+      opts?.webhookUrl ??
+      process.env.AVATAR_ALERT_WEBHOOK_URL ??
+      ""
+    ).trim();
 
     if (!webhookUrl) {
       return {
-        status: 'unconfigured',
+        status: "unconfigured",
         referenceCode,
         attempts: 0,
       };
@@ -95,20 +101,20 @@ export class InquiryWebhookDispatcher {
     let parsedUrl: URL;
     try {
       parsedUrl = new URL(webhookUrl);
-      if (parsedUrl.protocol !== 'https:' && parsedUrl.protocol !== 'http:') {
+      if (parsedUrl.protocol !== "https:" && parsedUrl.protocol !== "http:") {
         return {
-          status: 'failed',
+          status: "failed",
           referenceCode,
           attempts: 0,
-          error: 'Webhook URL must use http or https protocol.',
+          error: "Webhook URL must use http or https protocol.",
         };
       }
     } catch {
       return {
-        status: 'failed',
+        status: "failed",
         referenceCode,
         attempts: 0,
-        error: 'Malformed AVATAR_ALERT_WEBHOOK_URL.',
+        error: "Malformed AVATAR_ALERT_WEBHOOK_URL.",
       };
     }
 
@@ -116,7 +122,7 @@ export class InquiryWebhookDispatcher {
     this.pruneDedupe(nowMs);
     if (this.delivered.has(referenceCode)) {
       return {
-        status: 'deduplicated',
+        status: "deduplicated",
         referenceCode,
         attempts: 0,
       };
@@ -129,17 +135,17 @@ export class InquiryWebhookDispatcher {
 
     // Strictly zero-PII notification body (no email, no raw message body)
     const body = JSON.stringify({
-      event: 'avatar.inquiry.created',
+      event: "avatar.inquiry.created",
       referenceCode,
-      category: cleanText(raw.category, 40) || 'contact',
-      topic: cleanText(raw.topic, 120) || 'General',
-      organization: cleanText(raw.organization, 160) || 'Independent',
-      locale: raw.locale === 'id' ? 'id' : 'en',
+      category: cleanText(raw.category, 40) || "contact",
+      topic: cleanText(raw.topic, 120) || "General",
+      organization: cleanText(raw.organization, 160) || "Independent",
+      locale: raw.locale === "id" ? "id" : "en",
       text: `[AVATAR] New inquiry ${referenceCode} · ${cleanText(raw.topic, 80)} (${cleanText(raw.category, 32)})`,
       dispatchedAt: new Date().toISOString(),
     });
 
-    let lastError = 'Unknown webhook error';
+    let lastError = "Unknown webhook error";
     let lastHttpStatus: number | undefined;
 
     for (let attempt = 1; attempt <= backoffMs.length; attempt++) {
@@ -147,12 +153,12 @@ export class InquiryWebhookDispatcher {
       const timer = setTimeout(() => controller.abort(), timeoutMs);
       try {
         const res = await fetchImpl(parsedUrl.toString(), {
-          method: 'POST',
+          method: "POST",
           headers: {
-            'Content-Type': 'application/json',
-            'User-Agent': 'AVATAR-Ops-Notifier/1.0',
-            'X-Avatar-Event': 'inquiry.created',
-            'Idempotency-Key': referenceCode,
+            "Content-Type": "application/json",
+            "User-Agent": "AVATAR-Ops-Notifier/1.0",
+            "X-Avatar-Event": "inquiry.created",
+            "Idempotency-Key": referenceCode,
           },
           body,
           signal: controller.signal,
@@ -162,7 +168,7 @@ export class InquiryWebhookDispatcher {
         if (res.ok) {
           this.delivered.set(referenceCode, Date.now());
           return {
-            status: 'delivered',
+            status: "delivered",
             referenceCode,
             attempts: attempt,
             httpStatus: res.status,
@@ -175,7 +181,7 @@ export class InquiryWebhookDispatcher {
         }
       } catch (err) {
         clearTimeout(timer);
-        lastError = err instanceof Error ? err.message : 'Network error';
+        lastError = err instanceof Error ? err.message : "Network error";
       }
 
       if (attempt < backoffMs.length) {
@@ -196,7 +202,7 @@ export class InquiryWebhookDispatcher {
     });
 
     return {
-      status: 'failed',
+      status: "failed",
       referenceCode,
       attempts: backoffMs.length,
       httpStatus: lastHttpStatus,
@@ -211,7 +217,8 @@ const globalForWebhook = globalThis as typeof globalThis & {
 
 export function getInquiryWebhookDispatcher(): InquiryWebhookDispatcher {
   if (!globalForWebhook.__avatarInquiryWebhookDispatcher) {
-    globalForWebhook.__avatarInquiryWebhookDispatcher = new InquiryWebhookDispatcher();
+    globalForWebhook.__avatarInquiryWebhookDispatcher =
+      new InquiryWebhookDispatcher();
   }
   return globalForWebhook.__avatarInquiryWebhookDispatcher;
 }

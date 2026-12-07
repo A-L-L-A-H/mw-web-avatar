@@ -1,4 +1,4 @@
-import { formatBytes, type RadarOverview } from '@/lib/radar-engine';
+import { formatBytes, type RadarOverview } from "@/lib/radar-engine";
 
 interface Props {
   overview: RadarOverview;
@@ -7,7 +7,12 @@ interface Props {
   note: string;
 }
 
-export function RadarTrafficBars({ overview, maxBucketBytes, title, note }: Props) {
+export function RadarTrafficBars({
+  overview,
+  maxBucketBytes,
+  title,
+  note,
+}: Props) {
   return (
     <div className="radar-panel">
       <div className="radar-panel-head">
@@ -19,7 +24,10 @@ export function RadarTrafficBars({ overview, maxBucketBytes, title, note }: Prop
       <div className="radar-bars" role="img" aria-label={title}>
         {overview.trafficSeries.map((bucket) => {
           const total = bucket.rxBytes + bucket.txBytes;
-          const pct = total > 0 ? Math.max(6, Math.round((total / maxBucketBytes) * 100)) : 2;
+          const pct =
+            total > 0
+              ? Math.max(6, Math.round((total / maxBucketBytes) * 100))
+              : 2;
           return (
             <div
               key={bucket.hourLabel}
@@ -28,11 +36,13 @@ export function RadarTrafficBars({ overview, maxBucketBytes, title, note }: Prop
             >
               <div className="radar-bar-track">
                 <div
-                  className={`radar-bar-fill ${bucket.hourLabel === overview.peakHour ? 'is-peak' : ''}`}
+                  className={`radar-bar-fill ${bucket.hourLabel === overview.peakHour ? "is-peak" : ""}`}
                   style={{ height: `${pct}%` }}
                 />
               </div>
-              <span className="radar-bar-label">{bucket.hourLabel.slice(0, 2)}</span>
+              <span className="radar-bar-label">
+                {bucket.hourLabel.slice(0, 2)}
+              </span>
             </div>
           );
         })}

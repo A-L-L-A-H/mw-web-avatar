@@ -44,11 +44,13 @@ cp .env.example .env.local
 ```
 
 Required for full functionality:
+
 - `APP_URL` — canonical origin (e.g., `https://avatar.net.id`)
 - `NEXT_PUBLIC_DB_PROVIDER` — `firebase` or `memory`
 - Firebase keys (when using firebase provider)
 
 Optional:
+
 - `RADAR_API_URL` — enables live RADAR workbench mode
 - `NEXT_PUBLIC_CALO_API_URL` — CALO gateway for playground
 
@@ -78,20 +80,20 @@ Healthcheck endpoint: `GET /api/health` (returns `{ "status": "ok" }`)
 
 ## Products
 
-| Product | Route | Description |
-|---------|-------|-------------|
-| RADAR | `/products/radar` | Local-first network analytics for MikroTik |
-| E-ISP | `/products/e-isp` | Portable ISP billing on top of RADAR |
-| CALO | `/products/calo` | Public MoE AI gateway with 5 specialist personas |
+| Product | Route             | Description                                      |
+| ------- | ----------------- | ------------------------------------------------ |
+| RADAR   | `/products/radar` | Local-first network analytics for MikroTik       |
+| E-ISP   | `/products/e-isp` | Portable ISP billing on top of RADAR             |
+| CALO    | `/products/calo`  | Public MoE AI gateway with 5 specialist personas |
 
 ## Services
 
-| Service | Route | Focus |
-|---------|-------|-------|
-| CONNECT | `/services/connect` | Networks & Wi-Fi |
-| HOST | `/services/host` | Private servers & home turf |
-| BUILD | `/services/build` | Apps & automation |
-| RUN | `/services/run` | Keeping things alive |
+| Service | Route               | Focus                       |
+| ------- | ------------------- | --------------------------- |
+| CONNECT | `/services/connect` | Networks & Wi-Fi            |
+| HOST    | `/services/host`    | Private servers & home turf |
+| BUILD   | `/services/build`   | Apps & automation           |
+| RUN     | `/services/run`     | Keeping things alive        |
 
 ## Brand
 

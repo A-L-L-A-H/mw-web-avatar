@@ -30,13 +30,13 @@ import {
   type ProjectTaskUpdateInput,
   type ProjectUpdateInput,
   type ValidatedPublicInquiry,
-} from '../../domain/operations';
+} from "../../domain/operations";
 import type {
   AdminRepository,
   InquiryRepository,
   OperationsDataProvider,
   ProjectRepository,
-} from '../../repository';
+} from "../../repository";
 
 export class InMemoryAdminRepository implements AdminRepository {
   private readonly store = new Map<string, AdminProfile>();
@@ -55,7 +55,7 @@ export class InMemoryAdminRepository implements AdminRepository {
     const existing = this.store.get(uid);
     if (existing) {
       if (!canDeactivateAdmin(existing.email, active)) {
-        throw new Error('Cannot deactivate the bootstrapped owner account.');
+        throw new Error("Cannot deactivate the bootstrapped owner account.");
       }
       const updated: AdminProfile = {
         ...existing,
@@ -85,7 +85,7 @@ export class InMemoryAdminRepository implements AdminRepository {
     const existing = this.store.get(uid);
     if (!existing) throw new Error(`Admin ${uid} not found`);
     if (!canDeactivateAdmin(existing.email, active)) {
-      throw new Error('Cannot deactivate the bootstrapped owner account.');
+      throw new Error("Cannot deactivate the bootstrapped owner account.");
     }
     this.store.set(uid, {
       ...existing,
@@ -100,28 +100,34 @@ export class InMemoryInquiryRepository implements InquiryRepository {
   private readonly notesStore = new Map<string, InquiryNote[]>();
   private readonly statusShadowStore = new Map<string, InquiryPublicStatus>();
   private readonly inquiryToHashIndex = new Map<string, string>();
-  private readonly conversionLockStore = new Map<string, InquiryConversionLock>();
+  private readonly conversionLockStore = new Map<
+    string,
+    InquiryConversionLock
+  >();
   private readonly projectStoreRef: Map<string, Project>;
   private readonly activityStoreRef: Map<string, ProjectActivity[]>;
 
   constructor(
     projectStoreRef: Map<string, Project> = new Map(),
-    activityStoreRef: Map<string, ProjectActivity[]> = new Map()
+    activityStoreRef: Map<string, ProjectActivity[]> = new Map(),
   ) {
     this.projectStoreRef = projectStoreRef;
     this.activityStoreRef = activityStoreRef;
   }
 
-  async create(input: ValidatedPublicInquiry, lookupHash?: string): Promise<Inquiry> {
+  async create(
+    input: ValidatedPublicInquiry,
+    lookupHash?: string,
+  ): Promise<Inquiry> {
     if (!isValidEntityId(input.id)) {
       throw new Error(`Invalid inquiry id: ${input.id}`);
     }
     const now = new Date().toISOString();
     const record: Inquiry = {
       ...input,
-      status: 'new',
-      priority: 'medium',
-      assignedTo: '',
+      status: "new",
+      priority: "medium",
+      assignedTo: "",
       createdAt: now,
       updatedAt: now,
     };
@@ -130,7 +136,7 @@ export class InMemoryInquiryRepository implements InquiryRepository {
       this.statusShadowStore.set(lookupHash, {
         lookupHash,
         referenceCode: record.referenceCode,
-        statusLabel: 'Received',
+        statusLabel: "Received",
         updatedAt: now,
       });
       this.inquiryToHashIndex.set(record.id, lookupHash);
@@ -140,13 +146,15 @@ export class InMemoryInquiryRepository implements InquiryRepository {
 
   async createPublicInquiry(
     input: ValidatedPublicInquiry,
-    lookupHash?: string
+    lookupHash?: string,
   ): Promise<{ id: string; referenceCode: string }> {
     const created = await this.create(input, lookupHash);
     return { id: created.id, referenceCode: created.referenceCode };
   }
 
-  async getPublicStatusByHash(lookupHash: string): Promise<InquiryPublicStatus | null> {
+  async getPublicStatusByHash(
+    lookupHash: string,
+  ): Promise<InquiryPublicStatus | null> {
     if (!isValidLookupHash(lookupHash)) return null;
     const found = this.statusShadowStore.get(lookupHash);
     return found ? { ...found } : null;
@@ -154,7 +162,7 @@ export class InMemoryInquiryRepository implements InquiryRepository {
 
   async convertToProjectAtomically(
     inquiry: Inquiry,
-    actor: AdminActor
+    actor: AdminActor,
   ): Promise<ConvertInquiryResult> {
     if (!isValidEntityId(inquiry.id)) {
       throw new Error(`Invalid inquiry id: ${inquiry.id}`);
@@ -163,9 +171,9 @@ export class InMemoryInquiryRepository implements InquiryRepository {
     if (!stored) {
       throw new Error(`Inquiry ${inquiry.id} not found`);
     }
-    if (stored.status === 'rejected' || stored.status === 'archived') {
+    if (stored.status === "rejected" || stored.status === "archived") {
       throw new Error(
-        `Cannot convert ${stored.status} inquiry ${stored.referenceCode} to a project.`
+        `Cannot convert ${stored.status} inquiry ${stored.referenceCode} to a project.`,
       );
     }
 
@@ -174,20 +182,25 @@ export class InMemoryInquiryRepository implements InquiryRepository {
       const existingProject = this.projectStoreRef.get(existingLock.projectId);
       if (!existingProject) {
         throw new Error(
-          `Conversion lock exists for ${inquiry.referenceCode} without target project.`
+          `Conversion lock exists for ${inquiry.referenceCode} without target project.`,
         );
       }
       return { project: { ...existingProject }, alreadyConverted: true };
     }
 
     const now = new Date().toISOString();
-    const projectId = generateEntityId('prj');
+    const projectId = generateEntityId("prj");
     const projectCode = generateProjectCode();
-    const title = cleanText(`${stored.topic} — ${stored.organization || stored.name}`, 160);
+    const title = cleanText(
+      `${stored.topic} — ${stored.organization || stored.name}`,
+      160,
+    );
     const clientName = cleanText(stored.organization || stored.name, 160);
     const summary = cleanText(
-      stored.projectScope ? `${stored.projectScope}\n\n${stored.message}` : stored.message,
-      2000
+      stored.projectScope
+        ? `${stored.projectScope}\n\n${stored.message}`
+        : stored.message,
+      2000,
     );
     const project: Project = {
       id: projectId,
@@ -196,12 +209,12 @@ export class InMemoryInquiryRepository implements InquiryRepository {
       clientName,
       summary,
       discipline: mapTopicToDiscipline(stored.topic),
-      status: 'planning',
+      status: "planning",
       priority: stored.priority,
       ownerName: cleanText(actor.displayName || actor.email, 120),
       ownerUid: actor.uid,
       sourceInquiryId: stored.id,
-      targetDate: '',
+      targetDate: "",
       createdAt: now,
       updatedAt: now,
     };
@@ -217,7 +230,7 @@ export class InMemoryInquiryRepository implements InquiryRepository {
     this.projectStoreRef.set(projectId, project);
     this.inquiryStore.set(stored.id, {
       ...stored,
-      status: 'accepted',
+      status: "accepted",
       updatedAt: now,
     });
     const hash = this.inquiryToHashIndex.get(stored.id);
@@ -226,18 +239,18 @@ export class InMemoryInquiryRepository implements InquiryRepository {
       if (shadow) {
         this.statusShadowStore.set(hash, {
           ...shadow,
-          statusLabel: mapInquiryStatusToPublicLabel('accepted'),
+          statusLabel: mapInquiryStatusToPublicLabel("accepted"),
           updatedAt: now,
         });
       }
     }
 
     const note: InquiryNote = {
-      id: generateEntityId('note'),
+      id: generateEntityId("note"),
       inquiryId: stored.id,
-      kind: 'status_change',
+      kind: "status_change",
       content: `Converted atomically to delivery project ${projectCode} (${title}).`,
-      dueDate: '',
+      dueDate: "",
       completed: true,
       authorUid: actor.uid,
       authorEmail: actor.email,
@@ -249,7 +262,7 @@ export class InMemoryInquiryRepository implements InquiryRepository {
     this.notesStore.set(stored.id, notes);
 
     const activity: ProjectActivity = {
-      id: generateEntityId('act'),
+      id: generateEntityId("act"),
       projectId,
       message: `Created from inquiry ${stored.referenceCode} (${stored.name}).`,
       authorUid: actor.uid,
@@ -271,7 +284,7 @@ export class InMemoryInquiryRepository implements InquiryRepository {
 
   async list(filter?: InquiryQueryFilter): Promise<Inquiry[]> {
     const sorted = [...this.inquiryStore.values()].sort((a, b) =>
-      b.createdAt.localeCompare(a.createdAt)
+      b.createdAt.localeCompare(a.createdAt),
     );
     const result = filter ? filterInquiries(sorted, filter) : sorted;
     return result.map((item) => ({ ...item }));
@@ -286,19 +299,28 @@ export class InMemoryInquiryRepository implements InquiryRepository {
     const current = this.inquiryStore.get(id);
     if (!current) throw new Error(`Inquiry ${id} not found`);
     const now = new Date().toISOString();
-    const nextStatus = patch.status !== undefined ? patch.status : current.status;
+    const nextStatus =
+      patch.status !== undefined ? patch.status : current.status;
     this.inquiryStore.set(id, {
       ...current,
       ...(patch.status !== undefined ? { status: patch.status } : {}),
       ...(patch.priority !== undefined ? { priority: patch.priority } : {}),
-      ...(patch.assignedTo !== undefined ? { assignedTo: cleanText(patch.assignedTo, 160) } : {}),
+      ...(patch.assignedTo !== undefined
+        ? { assignedTo: cleanText(patch.assignedTo, 160) }
+        : {}),
       ...(patch.category !== undefined ? { category: patch.category } : {}),
-      ...(patch.topic !== undefined ? { topic: cleanText(patch.topic, 120) } : {}),
+      ...(patch.topic !== undefined
+        ? { topic: cleanText(patch.topic, 120) }
+        : {}),
       ...(patch.projectScope !== undefined
         ? { projectScope: cleanText(patch.projectScope, 300) }
         : {}),
-      ...(patch.budgetRange !== undefined ? { budgetRange: cleanText(patch.budgetRange, 80) } : {}),
-      ...(patch.timeline !== undefined ? { timeline: cleanText(patch.timeline, 80) } : {}),
+      ...(patch.budgetRange !== undefined
+        ? { budgetRange: cleanText(patch.budgetRange, 80) }
+        : {}),
+      ...(patch.timeline !== undefined
+        ? { timeline: cleanText(patch.timeline, 80) }
+        : {}),
       ...(patch.organization !== undefined
         ? { organization: cleanText(patch.organization, 160) }
         : {}),
@@ -322,7 +344,7 @@ export class InMemoryInquiryRepository implements InquiryRepository {
   }
 
   async archiveInquiry(id: string): Promise<void> {
-    await this.update(id, { status: 'archived' });
+    await this.update(id, { status: "archived" });
   }
 
   async delete(id: string): Promise<void> {
@@ -349,12 +371,13 @@ export class InMemoryInquiryRepository implements InquiryRepository {
   async addInquiryNote(
     inquiryId: string,
     input: InquiryNoteCreateInput,
-    actor: AdminActor
+    actor: AdminActor,
   ): Promise<InquiryNote> {
-    if (!this.inquiryStore.has(inquiryId)) throw new Error(`Inquiry ${inquiryId} not found`);
+    if (!this.inquiryStore.has(inquiryId))
+      throw new Error(`Inquiry ${inquiryId} not found`);
     const now = new Date().toISOString();
     const note: InquiryNote = {
-      id: generateEntityId('note'),
+      id: generateEntityId("note"),
       inquiryId,
       kind: input.kind,
       content: cleanText(input.content, 2000),
@@ -374,7 +397,7 @@ export class InMemoryInquiryRepository implements InquiryRepository {
   async toggleInquiryNoteComplete(
     inquiryId: string,
     noteId: string,
-    completed: boolean
+    completed: boolean,
   ): Promise<void> {
     const list = this.notesStore.get(inquiryId) ?? [];
     const target = list.find((item) => item.id === noteId);
@@ -387,13 +410,13 @@ export class InMemoryInquiryRepository implements InquiryRepository {
     const list = this.notesStore.get(inquiryId) ?? [];
     this.notesStore.set(
       inquiryId,
-      list.filter((item) => item.id !== noteId)
+      list.filter((item) => item.id !== noteId),
     );
   }
 }
 
 export class InMemoryOperationsAdapter implements OperationsDataProvider {
-  readonly providerName = 'memory' as const;
+  readonly providerName = "memory" as const;
   readonly admins: AdminRepository = new InMemoryAdminRepository();
 
   private readonly projectStore = new Map<string, Project>();
@@ -401,12 +424,14 @@ export class InMemoryOperationsAdapter implements OperationsDataProvider {
   private readonly activityStore = new Map<string, ProjectActivity[]>();
   readonly inquiries: InquiryRepository = new InMemoryInquiryRepository(
     this.projectStore,
-    this.activityStore
+    this.activityStore,
   );
 
   readonly projects: ProjectRepository = {
     listProjects: async () => {
-      return [...this.projectStore.values()].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+      return [...this.projectStore.values()].sort((a, b) =>
+        b.updatedAt.localeCompare(a.updatedAt),
+      );
     },
 
     createProject: async (input: ProjectCreateInput, actor: AdminActor) => {
@@ -414,7 +439,7 @@ export class InMemoryOperationsAdapter implements OperationsDataProvider {
       if (!validated.ok) throw new Error(validated.error);
       const now = new Date().toISOString();
       const project: Project = {
-        id: generateEntityId('prj'),
+        id: generateEntityId("prj"),
         code: generateProjectCode(),
         ...validated.data,
         ownerName: validated.data.ownerName || actor.displayName || actor.email,
@@ -438,21 +463,22 @@ export class InMemoryOperationsAdapter implements OperationsDataProvider {
 
     listProjectTasks: async (projectId: string) => {
       return [...(this.taskStore.get(projectId) ?? [])].sort((a, b) =>
-        a.createdAt.localeCompare(b.createdAt)
+        a.createdAt.localeCompare(b.createdAt),
       );
     },
 
     createProjectTask: async (
       projectId: string,
       input: ProjectTaskCreateInput,
-      actor: AdminActor
+      actor: AdminActor,
     ) => {
-      if (!this.projectStore.has(projectId)) throw new Error(`Project ${projectId} not found`);
+      if (!this.projectStore.has(projectId))
+        throw new Error(`Project ${projectId} not found`);
       const validated = validateTaskCreateInput(input);
       if (!validated.ok) throw new Error(validated.error);
       const now = new Date().toISOString();
       const task: ProjectTask = {
-        id: generateEntityId('tsk'),
+        id: generateEntityId("tsk"),
         projectId,
         ...validated.data,
         ownerUid: actor.uid,
@@ -465,33 +491,47 @@ export class InMemoryOperationsAdapter implements OperationsDataProvider {
       return task;
     },
 
-    updateProjectTask: async (projectId: string, taskId: string, patch: ProjectTaskUpdateInput) => {
+    updateProjectTask: async (
+      projectId: string,
+      taskId: string,
+      patch: ProjectTaskUpdateInput,
+    ) => {
       const list = this.taskStore.get(projectId) ?? [];
       const idx = list.findIndex((item) => item.id === taskId);
       if (idx === -1) throw new Error(`Task ${taskId} not found`);
-      list[idx] = { ...list[idx], ...patch, updatedAt: new Date().toISOString() };
+      list[idx] = {
+        ...list[idx],
+        ...patch,
+        updatedAt: new Date().toISOString(),
+      };
     },
 
     deleteProjectTask: async (projectId: string, taskId: string) => {
       const list = this.taskStore.get(projectId) ?? [];
       this.taskStore.set(
         projectId,
-        list.filter((item) => item.id !== taskId)
+        list.filter((item) => item.id !== taskId),
       );
     },
 
     listProjectActivity: async (projectId: string) => {
       return [...(this.activityStore.get(projectId) ?? [])].sort((a, b) =>
-        b.createdAt.localeCompare(a.createdAt)
+        b.createdAt.localeCompare(a.createdAt),
       );
     },
 
-    addProjectActivity: async (projectId: string, message: string, actor: AdminActor) => {
-      if (!this.projectStore.has(projectId)) throw new Error(`Project ${projectId} not found`);
+    addProjectActivity: async (
+      projectId: string,
+      message: string,
+      actor: AdminActor,
+    ) => {
+      if (!this.projectStore.has(projectId))
+        throw new Error(`Project ${projectId} not found`);
       const cleanMsg = cleanText(message, 1000);
-      if (cleanMsg.length < 2) throw new Error('Activity message must be at least 2 characters.');
+      if (cleanMsg.length < 2)
+        throw new Error("Activity message must be at least 2 characters.");
       const entry: ProjectActivity = {
-        id: generateEntityId('act'),
+        id: generateEntityId("act"),
         projectId,
         message: cleanMsg,
         authorUid: actor.uid,

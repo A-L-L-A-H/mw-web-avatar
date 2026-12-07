@@ -1,5 +1,5 @@
-import Link from 'next/link';
-import { ArrowUpRight } from 'lucide-react';
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 
 export default function NotFound() {
   return (
@@ -20,11 +20,12 @@ export default function NotFound() {
             <em className="split-highlight">JANGAN BAPER.</em>
           </h1>
           <p>
-            Halaman yang dicari lagi nggak ada di rak — entah salah ketik URL atau memang belum kami
-            bangun.
+            Halaman yang dicari lagi nggak ada di rak — entah salah ketik URL
+            atau memang belum kami bangun.
             <br />
             <span className="not-found-en">
-              Dead link or unexplored route. No drama — pick a real door back to the workshop.
+              Dead link or unexplored route. No drama — pick a real door back to
+              the workshop.
             </span>
           </p>
           <div className="not-found-actions">
@@ -80,8 +81,16 @@ export default function NotFound() {
                 strokeOpacity="0.16"
                 strokeWidth="1"
               />
-              <path d="M36 186 L104 34 H136 L68 186 H36 Z" fill="currentColor" opacity="0.32" />
-              <path d="M114 34 H148 L194 186 H160 L114 34 Z" fill="currentColor" opacity="0.32" />
+              <path
+                d="M36 186 L104 34 H136 L68 186 H36 Z"
+                fill="currentColor"
+                opacity="0.32"
+              />
+              <path
+                d="M114 34 H148 L194 186 H160 L114 34 Z"
+                fill="currentColor"
+                opacity="0.32"
+              />
               <path d="M68 126 H166 V154 H56 L68 126 Z" fill="#CE1126" />
               <path d="M148 126 H166 V154 H142 L148 126 Z" fill="#E6E2D8" />
             </svg>

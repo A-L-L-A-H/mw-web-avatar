@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import {
   collection,
@@ -14,7 +14,7 @@ import {
   writeBatch,
   type FieldValue,
   type Firestore,
-} from 'firebase/firestore';
+} from "firebase/firestore";
 import {
   canDeactivateAdmin,
   cleanText,
@@ -37,13 +37,13 @@ import {
   type InquiryUpdateInput,
   type Project,
   type ValidatedPublicInquiry,
-} from '../../domain/operations';
+} from "../../domain/operations";
 import type {
   AdminRepository,
   InquiryRepository,
   OperationsDataProvider,
   ProjectRepository,
-} from '../../repository';
+} from "../../repository";
 import {
   configureFirebaseAdapter,
   getFirebaseDb,
@@ -51,7 +51,7 @@ import {
   OperationType,
   testFirestoreConnection,
   type FirebaseAdapterConfig,
-} from './client';
+} from "./client";
 import {
   FIRESTORE_COLLECTIONS,
   mapFirestoreDocToAdminProfile,
@@ -62,8 +62,8 @@ import {
   mapInquiryNoteToFirestoreCreate,
   mapInquiryPatchToFirestoreUpdate,
   mapInquiryToFirestoreCreate,
-} from './mappers';
-import { FirebaseProjectRepository } from './project-repository';
+} from "./mappers";
+import { FirebaseProjectRepository } from "./project-repository";
 
 /**
  * Firestore-backed Admin RBAC repository.
@@ -85,11 +85,14 @@ export class FirebaseAdminRepository implements AdminRepository {
     try {
       const q = query(
         collection(this.getDb(), FIRESTORE_COLLECTIONS.admins),
-        orderBy('createdAt', 'desc')
+        orderBy("createdAt", "desc"),
       );
       const snap = await getDocs(q);
       return snap.docs.map((item) =>
-        mapFirestoreDocToAdminProfile(item.id, item.data() as Record<string, unknown>)
+        mapFirestoreDocToAdminProfile(
+          item.id,
+          item.data() as Record<string, unknown>,
+        ),
       );
     } catch (error) {
       handleFirestoreError(error, OperationType.LIST, path);
@@ -108,10 +111,10 @@ export class FirebaseAdminRepository implements AdminRepository {
       if (existingSnap.exists()) {
         const existingData = mapFirestoreDocToAdminProfile(
           existingSnap.id,
-          existingSnap.data() as Record<string, unknown>
+          existingSnap.data() as Record<string, unknown>,
         );
         if (!canDeactivateAdmin(existingData.email, active)) {
-          throw new Error('Cannot deactivate the bootstrapped owner account.');
+          throw new Error("Cannot deactivate the bootstrapped owner account.");
         }
         await updateDoc(ref, {
           displayName,
@@ -160,10 +163,10 @@ export class FirebaseAdminRepository implements AdminRepository {
       if (!snap.exists()) throw new Error(`Admin ${uid} not found`);
       const existingData = mapFirestoreDocToAdminProfile(
         snap.id,
-        snap.data() as Record<string, unknown>
+        snap.data() as Record<string, unknown>,
       );
       if (!canDeactivateAdmin(existingData.email, active)) {
-        throw new Error('Cannot deactivate the bootstrapped owner account.');
+        throw new Error("Cannot deactivate the bootstrapped owner account.");
       }
       await updateDoc(ref, {
         active: Boolean(active),
@@ -200,7 +203,7 @@ export class FirebaseInquiryRepository implements InquiryRepository {
       this.getDb(),
       FIRESTORE_COLLECTIONS.inquiries,
       inquiryId,
-      FIRESTORE_COLLECTIONS.inquiryNotes
+      FIRESTORE_COLLECTIONS.inquiryNotes,
     );
   }
 
@@ -210,7 +213,7 @@ export class FirebaseInquiryRepository implements InquiryRepository {
       FIRESTORE_COLLECTIONS.inquiries,
       inquiryId,
       FIRESTORE_COLLECTIONS.inquiryNotes,
-      noteId
+      noteId,
     );
   }
 
@@ -219,22 +222,32 @@ export class FirebaseInquiryRepository implements InquiryRepository {
   }
 
   private conversionLockDocRef(inquiryId: string) {
-    return doc(this.getDb(), FIRESTORE_COLLECTIONS.inquiryConversionLocks, inquiryId);
+    return doc(
+      this.getDb(),
+      FIRESTORE_COLLECTIONS.inquiryConversionLocks,
+      inquiryId,
+    );
   }
 
-  async create(input: ValidatedPublicInquiry, lookupHash?: string): Promise<Inquiry> {
+  async create(
+    input: ValidatedPublicInquiry,
+    lookupHash?: string,
+  ): Promise<Inquiry> {
     if (!isValidEntityId(input.id)) {
       throw new Error(`Invalid inquiry id: ${input.id}`);
     }
     const path = `${FIRESTORE_COLLECTIONS.inquiries}/${input.id}`;
-    const payload = mapInquiryToFirestoreCreate<FieldValue>(input, serverTimestamp());
+    const payload = mapInquiryToFirestoreCreate<FieldValue>(
+      input,
+      serverTimestamp(),
+    );
     try {
       if (lookupHash && isValidLookupHash(lookupHash)) {
         const batch = writeBatch(this.getDb());
         batch.set(this.inquiryDocRef(input.id), payload);
         batch.set(this.statusShadowDocRef(lookupHash), {
           referenceCode: cleanText(input.referenceCode, 32),
-          statusLabel: 'Received',
+          statusLabel: "Received",
           updatedAt: serverTimestamp(),
         });
         await batch.commit();
@@ -244,9 +257,9 @@ export class FirebaseInquiryRepository implements InquiryRepository {
       const now = new Date().toISOString();
       return {
         ...input,
-        status: 'new',
-        priority: 'medium',
-        assignedTo: '',
+        status: "new",
+        priority: "medium",
+        assignedTo: "",
         createdAt: now,
         updatedAt: now,
       };
@@ -257,19 +270,24 @@ export class FirebaseInquiryRepository implements InquiryRepository {
 
   async createPublicInquiry(
     input: ValidatedPublicInquiry,
-    lookupHash?: string
+    lookupHash?: string,
   ): Promise<{ id: string; referenceCode: string }> {
     const created = await this.create(input, lookupHash);
     return { id: created.id, referenceCode: created.referenceCode };
   }
 
-  async getPublicStatusByHash(lookupHash: string): Promise<InquiryPublicStatus | null> {
+  async getPublicStatusByHash(
+    lookupHash: string,
+  ): Promise<InquiryPublicStatus | null> {
     if (!isValidLookupHash(lookupHash)) return null;
     const path = `${FIRESTORE_COLLECTIONS.inquiryStatus}/${lookupHash}`;
     try {
       const snap = await getDoc(this.statusShadowDocRef(lookupHash));
       if (!snap.exists()) return null;
-      return mapFirestoreDocToInquiryPublicStatus(snap.id, snap.data() as Record<string, unknown>);
+      return mapFirestoreDocToInquiryPublicStatus(
+        snap.id,
+        snap.data() as Record<string, unknown>,
+      );
     } catch (error) {
       handleFirestoreError(error, OperationType.GET, path);
     }
@@ -277,14 +295,14 @@ export class FirebaseInquiryRepository implements InquiryRepository {
 
   async convertToProjectAtomically(
     inquiry: Inquiry,
-    actor: AdminActor
+    actor: AdminActor,
   ): Promise<ConvertInquiryResult> {
     if (!isValidEntityId(inquiry.id)) {
       throw new Error(`Invalid inquiry id: ${inquiry.id}`);
     }
-    if (inquiry.status === 'rejected' || inquiry.status === 'archived') {
+    if (inquiry.status === "rejected" || inquiry.status === "archived") {
       throw new Error(
-        `Cannot convert ${inquiry.status} inquiry ${inquiry.referenceCode} to a project.`
+        `Cannot convert ${inquiry.status} inquiry ${inquiry.referenceCode} to a project.`,
       );
     }
     const db = this.getDb();
@@ -294,33 +312,40 @@ export class FirebaseInquiryRepository implements InquiryRepository {
       const existingLock = await getDoc(lockRef);
       if (existingLock.exists()) {
         const lockData = existingLock.data() as Record<string, unknown>;
-        const existingProjectId = String(lockData.projectId ?? '');
+        const existingProjectId = String(lockData.projectId ?? "");
         if (isValidEntityId(existingProjectId)) {
           const projectSnap = await getDoc(
-            doc(db, FIRESTORE_COLLECTIONS.projects, existingProjectId)
+            doc(db, FIRESTORE_COLLECTIONS.projects, existingProjectId),
           );
           if (projectSnap.exists()) {
             return {
               project: mapFirestoreDocToProject(
                 projectSnap.id,
-                projectSnap.data() as Record<string, unknown>
+                projectSnap.data() as Record<string, unknown>,
               ),
               alreadyConverted: true,
             };
           }
         }
-        throw new Error(`Inquiry ${inquiry.referenceCode} is already converted.`);
+        throw new Error(
+          `Inquiry ${inquiry.referenceCode} is already converted.`,
+        );
       }
 
-      const projectId = generateEntityId('prj');
+      const projectId = generateEntityId("prj");
       const projectCode = generateProjectCode();
-      const noteId = generateEntityId('note');
-      const activityId = generateEntityId('act');
-      const title = cleanText(`${inquiry.topic} — ${inquiry.organization || inquiry.name}`, 160);
+      const noteId = generateEntityId("note");
+      const activityId = generateEntityId("act");
+      const title = cleanText(
+        `${inquiry.topic} — ${inquiry.organization || inquiry.name}`,
+        160,
+      );
       const clientName = cleanText(inquiry.organization || inquiry.name, 160);
       const summary = cleanText(
-        inquiry.projectScope ? `${inquiry.projectScope}\n\n${inquiry.message}` : inquiry.message,
-        2000
+        inquiry.projectScope
+          ? `${inquiry.projectScope}\n\n${inquiry.message}`
+          : inquiry.message,
+        2000,
       );
       const discipline = mapTopicToDiscipline(inquiry.topic);
       const ownerName = cleanText(actor.displayName || actor.email, 120);
@@ -339,17 +364,17 @@ export class FirebaseInquiryRepository implements InquiryRepository {
         clientName,
         summary,
         discipline,
-        status: 'planning',
+        status: "planning",
         priority: inquiry.priority,
         ownerName,
         ownerUid: actor.uid,
         sourceInquiryId: inquiry.id,
-        targetDate: '',
+        targetDate: "",
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
       });
       batch.update(this.inquiryDocRef(inquiry.id), {
-        status: 'accepted',
+        status: "accepted",
         updatedAt: serverTimestamp(),
       });
       batch.set(
@@ -357,14 +382,14 @@ export class FirebaseInquiryRepository implements InquiryRepository {
         mapInquiryNoteToFirestoreCreate<FieldValue>(
           inquiry.id,
           {
-            kind: 'status_change',
+            kind: "status_change",
             content: `Converted atomically to delivery project ${projectCode} (${title}).`,
-            dueDate: '',
+            dueDate: "",
             completed: true,
           },
           actor,
-          serverTimestamp()
-        )
+          serverTimestamp(),
+        ),
       );
       batch.set(
         doc(
@@ -372,7 +397,7 @@ export class FirebaseInquiryRepository implements InquiryRepository {
           FIRESTORE_COLLECTIONS.projects,
           projectId,
           FIRESTORE_COLLECTIONS.projectActivity,
-          activityId
+          activityId,
         ),
         {
           projectId,
@@ -380,7 +405,7 @@ export class FirebaseInquiryRepository implements InquiryRepository {
           authorUid: actor.uid,
           authorEmail: cleanText(actor.email, 200),
           createdAt: serverTimestamp(),
-        }
+        },
       );
       await batch.commit();
 
@@ -392,12 +417,12 @@ export class FirebaseInquiryRepository implements InquiryRepository {
         clientName,
         summary,
         discipline,
-        status: 'planning',
+        status: "planning",
         priority: inquiry.priority,
         ownerName,
         ownerUid: actor.uid,
         sourceInquiryId: inquiry.id,
-        targetDate: '',
+        targetDate: "",
         createdAt: now,
         updatedAt: now,
       };
@@ -413,7 +438,10 @@ export class FirebaseInquiryRepository implements InquiryRepository {
     try {
       const snap = await getDoc(this.inquiryDocRef(id));
       if (!snap.exists()) return null;
-      return mapFirestoreDocToInquiry(snap.id, snap.data() as Record<string, unknown>);
+      return mapFirestoreDocToInquiry(
+        snap.id,
+        snap.data() as Record<string, unknown>,
+      );
     } catch (error) {
       handleFirestoreError(error, OperationType.GET, path);
     }
@@ -424,11 +452,14 @@ export class FirebaseInquiryRepository implements InquiryRepository {
     try {
       const q = query(
         collection(this.getDb(), FIRESTORE_COLLECTIONS.inquiries),
-        orderBy('createdAt', 'desc')
+        orderBy("createdAt", "desc"),
       );
       const snap = await getDocs(q);
       const items = snap.docs.map((item) =>
-        mapFirestoreDocToInquiry(item.id, item.data() as Record<string, unknown>)
+        mapFirestoreDocToInquiry(
+          item.id,
+          item.data() as Record<string, unknown>,
+        ),
       );
       return filter ? filterInquiries(items, filter) : items;
     } catch (error) {
@@ -445,7 +476,10 @@ export class FirebaseInquiryRepository implements InquiryRepository {
       throw new Error(`Invalid inquiry id: ${id}`);
     }
     const path = `${FIRESTORE_COLLECTIONS.inquiries}/${id}`;
-    const safePatch = mapInquiryPatchToFirestoreUpdate<FieldValue>(patch, serverTimestamp());
+    const safePatch = mapInquiryPatchToFirestoreUpdate<FieldValue>(
+      patch,
+      serverTimestamp(),
+    );
     try {
       await updateDoc(this.inquiryDocRef(id), safePatch);
     } catch (error) {
@@ -458,7 +492,7 @@ export class FirebaseInquiryRepository implements InquiryRepository {
   }
 
   async archiveInquiry(id: string): Promise<void> {
-    await this.update(id, { status: 'archived' });
+    await this.update(id, { status: "archived" });
   }
 
   async delete(id: string): Promise<void> {
@@ -491,10 +525,17 @@ export class FirebaseInquiryRepository implements InquiryRepository {
     if (!isValidEntityId(inquiryId)) return [];
     const path = `${FIRESTORE_COLLECTIONS.inquiries}/${inquiryId}/${FIRESTORE_COLLECTIONS.inquiryNotes}`;
     try {
-      const q = query(this.notesCollectionRef(inquiryId), orderBy('createdAt', 'desc'));
+      const q = query(
+        this.notesCollectionRef(inquiryId),
+        orderBy("createdAt", "desc"),
+      );
       const snap = await getDocs(q);
       return snap.docs.map((item) =>
-        mapFirestoreDocToInquiryNote(item.id, inquiryId, item.data() as Record<string, unknown>)
+        mapFirestoreDocToInquiryNote(
+          item.id,
+          inquiryId,
+          item.data() as Record<string, unknown>,
+        ),
       );
     } catch (error) {
       handleFirestoreError(error, OperationType.LIST, path);
@@ -504,12 +545,12 @@ export class FirebaseInquiryRepository implements InquiryRepository {
   async addInquiryNote(
     inquiryId: string,
     input: InquiryNoteCreateInput,
-    actor: AdminActor
+    actor: AdminActor,
   ): Promise<InquiryNote> {
     if (!isValidEntityId(inquiryId)) {
       throw new Error(`Invalid inquiry id: ${inquiryId}`);
     }
-    const noteId = generateEntityId('note');
+    const noteId = generateEntityId("note");
     const path = `${FIRESTORE_COLLECTIONS.inquiries}/${inquiryId}/${FIRESTORE_COLLECTIONS.inquiryNotes}/${noteId}`;
     const content = cleanText(input.content, 2000);
     const dueDate = cleanText(input.dueDate, 32);
@@ -518,7 +559,7 @@ export class FirebaseInquiryRepository implements InquiryRepository {
       inquiryId,
       { kind: input.kind, content, dueDate, completed },
       actor,
-      serverTimestamp()
+      serverTimestamp(),
     );
     try {
       await setDoc(this.noteDocRef(inquiryId, noteId), payload);
@@ -543,10 +584,10 @@ export class FirebaseInquiryRepository implements InquiryRepository {
   async toggleInquiryNoteComplete(
     inquiryId: string,
     noteId: string,
-    completed: boolean
+    completed: boolean,
   ): Promise<void> {
     if (!isValidEntityId(inquiryId) || !isValidEntityId(noteId)) {
-      throw new Error('Invalid inquiry or note id.');
+      throw new Error("Invalid inquiry or note id.");
     }
     const path = `${FIRESTORE_COLLECTIONS.inquiries}/${inquiryId}/${FIRESTORE_COLLECTIONS.inquiryNotes}/${noteId}`;
     try {
@@ -561,7 +602,7 @@ export class FirebaseInquiryRepository implements InquiryRepository {
 
   async deleteInquiryNote(inquiryId: string, noteId: string): Promise<void> {
     if (!isValidEntityId(inquiryId) || !isValidEntityId(noteId)) {
-      throw new Error('Invalid inquiry or note id.');
+      throw new Error("Invalid inquiry or note id.");
     }
     const path = `${FIRESTORE_COLLECTIONS.inquiries}/${inquiryId}/${FIRESTORE_COLLECTIONS.inquiryNotes}/${noteId}`;
     try {
@@ -572,18 +613,20 @@ export class FirebaseInquiryRepository implements InquiryRepository {
   }
 }
 
-export function createFirebaseInquiryRepository(config?: FirebaseAdapterConfig): InquiryRepository {
+export function createFirebaseInquiryRepository(
+  config?: FirebaseAdapterConfig,
+): InquiryRepository {
   if (config) {
     configureFirebaseAdapter(config);
   }
-  if (typeof window !== 'undefined') {
+  if (typeof window !== "undefined") {
     void testFirestoreConnection();
   }
   return new FirebaseInquiryRepository(getFirebaseDb);
 }
 
 export class FirebaseOperationsAdapter implements OperationsDataProvider {
-  readonly providerName = 'firebase' as const;
+  readonly providerName = "firebase" as const;
   readonly admins: AdminRepository;
   readonly inquiries: InquiryRepository;
   readonly projects: ProjectRepository;
@@ -595,12 +638,12 @@ export class FirebaseOperationsAdapter implements OperationsDataProvider {
     this.admins = new FirebaseAdminRepository(getFirebaseDb);
     this.inquiries = new FirebaseInquiryRepository(getFirebaseDb);
     this.projects = new FirebaseProjectRepository(getFirebaseDb);
-    if (typeof window !== 'undefined') {
+    if (typeof window !== "undefined") {
       void testFirestoreConnection();
     }
   }
 }
 
-export * from './client';
-export * from './mappers';
-export { FirebaseProjectRepository } from './project-repository';
+export * from "./client";
+export * from "./mappers";
+export { FirebaseProjectRepository } from "./project-repository";

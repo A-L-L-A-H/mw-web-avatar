@@ -14,5 +14,10 @@
     "esModuleInterop": true,
     "allowImportingTsExtensions": true
   },
-  "include": ["src/index.ts", "src/primitives.tsx", "src/icons.tsx", "src/tokens.ts"]
+  "include": [
+    "src/index.ts",
+    "src/primitives.tsx",
+    "src/icons.tsx",
+    "src/tokens.ts"
+  ]
 }

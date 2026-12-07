@@ -32,8 +32,11 @@
     "**/*.tsx",
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts",
-    "../avatar-db/src/**/*.ts",
+    "../avatar-db/src/index.ts",
+    "../avatar-db/src/adapters/**/*.ts",
+    "../avatar-db/src/domain/**/*.ts",
+    "../avatar-db/src/repository.ts",
     "../avatar-ui/**/*.ts"
   ],
-  "exclude": ["node_modules", ".next"]
+  "exclude": ["node_modules", ".next", "../avatar-db/src/__tests__"]
 }

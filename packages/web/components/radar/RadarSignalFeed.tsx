@@ -1,5 +1,5 @@
-import { X } from 'lucide-react';
-import { formatBytes, type RadarObservation } from '@/lib/radar-engine';
+import { X } from "lucide-react";
+import { formatBytes, type RadarObservation } from "@/lib/radar-engine";
 
 interface Props {
   observations: RadarObservation[];
@@ -25,7 +25,11 @@ export function RadarSignalFeed({
           <span className="mono-label">04 / {title}</span>
         </div>
         {hasFilter && (
-          <button type="button" className="radar-btn radar-btn-sm" onClick={onClearFilter}>
+          <button
+            type="button"
+            className="radar-btn radar-btn-sm"
+            onClick={onClearFilter}
+          >
             <X size={12} />
             {clearFilter}
           </button>
@@ -46,7 +50,7 @@ export function RadarSignalFeed({
                   {obs.deviceLabel} · {obs.sourceIp}
                 </span>
                 <span>
-                  {obs.protocol}:{obs.port} · RX {formatBytes(obs.rxBytes)} / TX{' '}
+                  {obs.protocol}:{obs.port} · RX {formatBytes(obs.rxBytes)} / TX{" "}
                   {formatBytes(obs.txBytes)}
                 </span>
               </div>

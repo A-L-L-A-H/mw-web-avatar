@@ -24,7 +24,12 @@ packages/db/
 ## `Repository` CRUD Contract
 
 ```ts
-export interface Repository<TEntity, TCreateInput, TUpdateInput, TFilter = Record<string, never>> {
+export interface Repository<
+  TEntity,
+  TCreateInput,
+  TUpdateInput,
+  TFilter = Record<string, never>,
+> {
   create(input: TCreateInput): Promise<TEntity>;
   getById(id: string): Promise<TEntity | null>;
   list(filter?: TFilter): Promise<TEntity[]>;
@@ -49,10 +54,13 @@ export interface Repository<TEntity, TCreateInput, TUpdateInput, TFilter = Recor
 ## Usage
 
 ```ts
-import type { InquiryRepository } from '@avatar/db';
-import { FirebaseInquiryRepository, FirebaseOperationsAdapter } from '@avatar/db/firebase';
-import { InMemoryInquiryRepository } from '@avatar/db/memory';
+import type { InquiryRepository } from "@avatar/db";
+import {
+  FirebaseInquiryRepository,
+  FirebaseOperationsAdapter,
+} from "@avatar/db/firebase";
+import { InMemoryInquiryRepository } from "@avatar/db/memory";
 
 const repo: InquiryRepository = new FirebaseInquiryRepository();
-const allOpen = await repo.list({ status: 'open' });
+const allOpen = await repo.list({ status: "open" });
 ```

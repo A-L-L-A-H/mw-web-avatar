@@ -1,7 +1,14 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { apiErrorResponse, createRequestId, extractClientIp } from '@/lib/api-kit';
-import { forwardCaloDaemonJson, tryCaloGoDaemon } from '@/lib/calo-daemon-bridge';
-import { CALO_ALIASES, normalizeGuestKey } from '@/lib/calo-engine';
+import { NextRequest, NextResponse } from "next/server";
+import {
+  apiErrorResponse,
+  createRequestId,
+  extractClientIp,
+} from "@/lib/api-kit";
+import {
+  forwardCaloDaemonJson,
+  tryCaloGoDaemon,
+} from "@/lib/calo-daemon-bridge";
+import { CALO_ALIASES, normalizeGuestKey } from "@/lib/calo-engine";
 import {
   buildCaloHeaders,
   executeCaloCompletion,
@@ -10,9 +17,9 @@ import {
   getRecentCaloTraces,
   mintServerGuestKey,
   mintServerGuestKeyWithIpCap,
-} from '@/lib/calo-server';
+} from "@/lib/calo-server";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
 const PUBLIC_CALO_ALIASES = CALO_ALIASES.map((alias) => ({
   id: alias.id,
@@ -32,7 +39,12 @@ const PUBLIC_CALO_ALIASES = CALO_ALIASES.map((alias) => ({
 }));
 
 export async function GET(request: NextRequest) {
-  const daemonRes = await tryCaloGoDaemon('/v1/keys/quota', undefined, undefined, 2500);
+  const daemonRes = await tryCaloGoDaemon(
+    "/v1/keys/quota",
+    undefined,
+    undefined,
+    2500,
+  );
   if (daemonRes && daemonRes.ok) {
     const daemonQuota = (await daemonRes.json().catch(() => null)) as Record<
       string,
@@ -40,18 +52,23 @@ export async function GET(request: NextRequest) {
     > | null;
     return NextResponse.json(
       {
-        mode: 'go-daemon',
-        architecture: 'mixture-of-experts',
+        mode: "go-daemon",
+        architecture: "mixture-of-experts",
         streaming: true,
         aliases: PUBLIC_CALO_ALIASES,
         quota: daemonQuota?.quota ?? daemonQuota,
         traces: daemonQuota?.traces ?? [],
       },
-      { headers: { 'Cache-Control': 'no-store, max-age=0', 'X-Calo-Mode': 'go-daemon' } }
+      {
+        headers: {
+          "Cache-Control": "no-store, max-age=0",
+          "X-Calo-Mode": "go-daemon",
+        },
+      },
     );
   }
 
-  const rawKey = request.nextUrl.searchParams.get('key');
+  const rawKey = request.nextUrl.searchParams.get("key");
   const store = getCaloStore();
   const key = rawKey ? normalizeGuestKey(rawKey) : mintServerGuestKey().key;
   const mode = getActiveCaloMode();
@@ -60,13 +77,13 @@ export async function GET(request: NextRequest) {
   return NextResponse.json(
     {
       mode,
-      architecture: 'mixture-of-experts',
+      architecture: "mixture-of-experts",
       streaming: true,
       aliases: PUBLIC_CALO_ALIASES,
       quota,
       traces: getRecentCaloTraces(),
     },
-    { headers: buildCaloHeaders(quota, { mode }) }
+    { headers: buildCaloHeaders(quota, { mode }) },
   );
 }
 
@@ -75,26 +92,34 @@ export async function POST(request: NextRequest) {
   let payload: Record<string, unknown>;
   try {
     const parsed = await request.json();
-    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-      return apiErrorResponse(400, 'bad_request', 'Invalid JSON request body.', { requestId });
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return apiErrorResponse(
+        400,
+        "bad_request",
+        "Invalid JSON request body.",
+        { requestId },
+      );
     }
     payload = parsed as Record<string, unknown>;
   } catch {
-    return apiErrorResponse(400, 'bad_request', 'Invalid JSON request body.', { requestId });
+    return apiErrorResponse(400, "bad_request", "Invalid JSON request body.", {
+      requestId,
+    });
   }
 
-  const action = typeof payload.action === 'string' ? payload.action.trim() : 'chat';
+  const action =
+    typeof payload.action === "string" ? payload.action.trim() : "chat";
   const mode = getActiveCaloMode();
 
-  if (action === 'mint-key') {
+  if (action === "mint-key") {
     const clientIp = extractClientIp(request);
     const minted = mintServerGuestKeyWithIpCap(clientIp);
     if (!minted.ok) {
       return apiErrorResponse(
         429,
-        'rate_limit_exceeded',
+        "rate_limit_exceeded",
         `Guest key minting is capped at 3 keys per hour per IP. Retry in ${minted.retryAfterSeconds}s.`,
-        { retryAfterSeconds: minted.retryAfterSeconds, requestId }
+        { retryAfterSeconds: minted.retryAfterSeconds, requestId },
       );
     }
     return NextResponse.json(
@@ -104,59 +129,68 @@ export async function POST(request: NextRequest) {
         quota: minted.quota,
         traces: getRecentCaloTraces(),
       },
-      { headers: buildCaloHeaders(minted.quota, { mode }) }
+      { headers: buildCaloHeaders(minted.quota, { mode }) },
     );
   }
 
-  if (action === 'reset-key') {
+  if (action === "reset-key") {
     return apiErrorResponse(
       410,
-      'endpoint_retired',
-      'Unauthenticated guest key quota reset has been retired to protect fair-use capacity.',
-      { requestId }
+      "endpoint_retired",
+      "Unauthenticated guest key quota reset has been retired to protect fair-use capacity.",
+      { requestId },
     );
   }
 
-  if (action === 'chat') {
+  if (action === "chat") {
     const guestKey = normalizeGuestKey(
-      typeof payload.guestKey === 'string' ? payload.guestKey : ''
+      typeof payload.guestKey === "string" ? payload.guestKey : "",
     );
-    const aliasId = typeof payload.alias === 'string' ? payload.alias : 'calo-kilat';
-    const prompt = typeof payload.prompt === 'string' ? payload.prompt : '';
+    const aliasId =
+      typeof payload.alias === "string" ? payload.alias : "calo-kilat";
+    const prompt = typeof payload.prompt === "string" ? payload.prompt : "";
     const simulateOutage = payload.simulateOutage === true;
-    const locale = payload.locale === 'en' ? 'en' : 'id';
+    const locale = payload.locale === "en" ? "en" : "id";
 
     const daemonRes = await tryCaloGoDaemon(
-      '/v1/chat/completions',
+      "/v1/chat/completions",
       {
-        method: 'POST',
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
-          ...(guestKey && guestKey !== 'calo-guest-public'
+          "Content-Type": "application/json",
+          ...(guestKey && guestKey !== "calo-guest-public"
             ? { Authorization: `Bearer ${guestKey}` }
             : {}),
         },
         body: JSON.stringify({
           model: aliasId,
-          messages: prompt ? [{ role: 'user', content: prompt }] : [],
+          messages: prompt ? [{ role: "user", content: prompt }] : [],
           simulate_outage: simulateOutage,
         }),
       },
       undefined,
-      15_000
+      15_000,
     );
     if (daemonRes) {
-      const forwarded = await forwardCaloDaemonJson(daemonRes, 'Failed to route CALO request.');
+      const forwarded = await forwardCaloDaemonJson(
+        daemonRes,
+        "Failed to route CALO request.",
+      );
       return NextResponse.json(
         {
           ...forwarded.body,
           requestId,
-          ...(forwarded.status === 200 ? { traces: getRecentCaloTraces() } : {}),
+          ...(forwarded.status === 200
+            ? { traces: getRecentCaloTraces() }
+            : {}),
         },
         {
           status: forwarded.status,
-          headers: { 'Cache-Control': 'no-store, max-age=0', 'X-Request-Id': requestId },
-        }
+          headers: {
+            "Cache-Control": "no-store, max-age=0",
+            "X-Request-Id": requestId,
+          },
+        },
       );
     }
 
@@ -181,7 +215,7 @@ export async function POST(request: NextRequest) {
         {
           status: result.status,
           headers: buildCaloHeaders(result.quota, { mode: result.mode }),
-        }
+        },
       );
     }
 
@@ -211,9 +245,11 @@ export async function POST(request: NextRequest) {
           failover: result.failover,
           mode: result.mode,
         }),
-      }
+      },
     );
   }
 
-  return apiErrorResponse(400, 'bad_request', 'Unsupported CALO action.', { requestId });
+  return apiErrorResponse(400, "bad_request", "Unsupported CALO action.", {
+    requestId,
+  });
 }

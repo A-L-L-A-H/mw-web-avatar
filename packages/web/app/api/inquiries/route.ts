@@ -1,14 +1,19 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from "next/server";
 import {
   computeInquiryLookupHash,
   generateLookupToken,
   validatePublicInquiryInput,
   type ValidatedPublicInquiry,
-} from '@avatar/db';
-import { apiErrorResponse, createRequestId, extractClientIp, logBackendEvent } from '@/lib/api-kit';
-import { inquiryIntakeRateLimiter } from '@/lib/security/rate-limit';
+} from "@avatar/db";
+import {
+  apiErrorResponse,
+  createRequestId,
+  extractClientIp,
+  logBackendEvent,
+} from "@/lib/api-kit";
+import { inquiryIntakeRateLimiter } from "@/lib/security/rate-limit";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
 interface CachedInquiryValidation {
   validated: ValidatedPublicInquiry;
@@ -31,7 +36,10 @@ function getIdempotencyCache(): Map<string, CachedInquiryValidation> {
   return globalForIdempotency.__avatarInquiryIdempotency;
 }
 
-function pruneIdempotencyCache(cache: Map<string, CachedInquiryValidation>, now: number): void {
+function pruneIdempotencyCache(
+  cache: Map<string, CachedInquiryValidation>,
+  now: number,
+): void {
   for (const [key, entry] of cache.entries()) {
     if (entry.expiresAt <= now) cache.delete(key);
   }
@@ -47,21 +55,23 @@ export async function POST(req: NextRequest) {
   const clientKey = extractClientIp(req);
   const limit = inquiryIntakeRateLimiter.check(clientKey);
   if (!limit.allowed) {
-    logBackendEvent('warn', 'inquiry.rate_limited', {
+    logBackendEvent("warn", "inquiry.rate_limited", {
       requestId,
       retryAfterSeconds: limit.retryAfterSeconds,
     });
     return apiErrorResponse(
       429,
-      'rate_limit_exceeded',
+      "rate_limit_exceeded",
       `Too many inquiry attempts. Please retry in ${limit.retryAfterSeconds}s.`,
-      { retryAfterSeconds: limit.retryAfterSeconds, requestId }
+      { retryAfterSeconds: limit.retryAfterSeconds, requestId },
     );
   }
 
-  const rawIdemKey = req.headers.get('idempotency-key')?.trim();
+  const rawIdemKey = req.headers.get("idempotency-key")?.trim();
   const scopedIdemKey =
-    rawIdemKey && /^[a-zA-Z0-9_.:-]{8,128}$/.test(rawIdemKey) ? `${clientKey}:${rawIdemKey}` : null;
+    rawIdemKey && /^[a-zA-Z0-9_.:-]{8,128}$/.test(rawIdemKey)
+      ? `${clientKey}:${rawIdemKey}`
+      : null;
 
   if (scopedIdemKey) {
     const cache = getIdempotencyCache();
@@ -79,11 +89,11 @@ export async function POST(req: NextRequest) {
         {
           status: 200,
           headers: {
-            'Cache-Control': 'no-store',
-            'X-Request-Id': requestId,
-            'X-Idempotent-Replay': 'true',
+            "Cache-Control": "no-store",
+            "X-Request-Id": requestId,
+            "X-Idempotent-Replay": "true",
           },
-        }
+        },
       );
     }
   }
@@ -91,24 +101,31 @@ export async function POST(req: NextRequest) {
   let body: Record<string, unknown>;
   try {
     const parsed = await req.json();
-    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-      return apiErrorResponse(400, 'bad_request', 'Invalid JSON payload.', { requestId });
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return apiErrorResponse(400, "bad_request", "Invalid JSON payload.", {
+        requestId,
+      });
     }
     body = parsed as Record<string, unknown>;
   } catch {
-    return apiErrorResponse(400, 'bad_request', 'Malformed JSON body.', { requestId });
+    return apiErrorResponse(400, "bad_request", "Malformed JSON body.", {
+      requestId,
+    });
   }
 
   const validated = validatePublicInquiryInput(body);
   if (!validated.ok) {
-    return apiErrorResponse(400, 'validation_error', validated.error, {
+    return apiErrorResponse(400, "validation_error", validated.error, {
       field: validated.field,
       requestId,
     });
   }
 
   const lookupToken = generateLookupToken(16);
-  const lookupHash = await computeInquiryLookupHash(validated.data.referenceCode, lookupToken);
+  const lookupHash = await computeInquiryLookupHash(
+    validated.data.referenceCode,
+    lookupToken,
+  );
 
   if (scopedIdemKey) {
     const cache = getIdempotencyCache();
@@ -120,7 +137,7 @@ export async function POST(req: NextRequest) {
     });
   }
 
-  logBackendEvent('info', 'inquiry.validated', {
+  logBackendEvent("info", "inquiry.validated", {
     requestId,
     referenceCode: validated.data.referenceCode,
     category: validated.data.category,
@@ -138,9 +155,9 @@ export async function POST(req: NextRequest) {
     {
       status: 200,
       headers: {
-        'Cache-Control': 'no-store',
-        'X-Request-Id': requestId,
+        "Cache-Control": "no-store",
+        "X-Request-Id": requestId,
       },
-    }
+    },
   );
 }

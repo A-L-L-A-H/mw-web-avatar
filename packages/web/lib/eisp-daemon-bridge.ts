@@ -1,4 +1,4 @@
-import { validateRadarDaemonUrl } from './workshop-utils';
+import { validateRadarDaemonUrl } from "./workshop-utils";
 
 export interface EispDaemonEnv {
   apiUrl?: string;
@@ -13,21 +13,23 @@ export interface ForwardedDaemonPayload {
 export async function tryEispGoDaemon(
   path: string,
   init?: RequestInit,
-  env?: EispDaemonEnv
+  env?: EispDaemonEnv,
 ): Promise<Response | null> {
-  const rawUrl = env?.apiUrl !== undefined ? env.apiUrl : process.env.EISP_API_URL;
+  const rawUrl =
+    env?.apiUrl !== undefined ? env.apiUrl : process.env.EISP_API_URL;
   const baseUrl = validateRadarDaemonUrl(rawUrl);
   if (!baseUrl) return null;
 
-  const rawToken = env?.apiToken !== undefined ? env.apiToken : process.env.EISP_API_TOKEN;
-  const token = (rawToken || '').trim();
+  const rawToken =
+    env?.apiToken !== undefined ? env.apiToken : process.env.EISP_API_TOKEN;
+  const token = (rawToken || "").trim();
 
   try {
     return await fetch(`${baseUrl}${path}`, {
       ...init,
       signal: AbortSignal.timeout(2500),
       headers: {
-        Accept: 'application/json',
+        Accept: "application/json",
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...(init?.headers ?? {}),
       },
@@ -39,13 +41,21 @@ export async function tryEispGoDaemon(
 
 export async function forwardEispDaemonJson(
   daemonRes: Response,
-  fallbackError: string
+  fallbackError: string,
 ): Promise<ForwardedDaemonPayload> {
-  const data = (await daemonRes.json().catch(() => null)) as Record<string, unknown> | null;
+  const data = (await daemonRes.json().catch(() => null)) as Record<
+    string,
+    unknown
+  > | null;
   if (!daemonRes.ok) {
     const errMsg =
-      typeof data?.error === 'string' && data.error.trim() ? data.error : fallbackError;
-    const code = typeof data?.code === 'string' && data.code.trim() ? data.code : undefined;
+      typeof data?.error === "string" && data.error.trim()
+        ? data.error
+        : fallbackError;
+    const code =
+      typeof data?.code === "string" && data.code.trim()
+        ? data.code
+        : undefined;
     return {
       status: daemonRes.status,
       body: code ? { error: errMsg, code } : { error: errMsg },
@@ -53,7 +63,7 @@ export async function forwardEispDaemonJson(
   }
   return {
     status: 200,
-    body: { source: 'go-daemon', ...(data ?? {}) },
+    body: { source: "go-daemon", ...(data ?? {}) },
   };
 }
 
@@ -61,16 +71,16 @@ export async function proxyEispDaemonAction(
   path: string,
   body: Record<string, unknown>,
   fallbackError: string,
-  env?: EispDaemonEnv
+  env?: EispDaemonEnv,
 ): Promise<ForwardedDaemonPayload | null> {
   const daemonRes = await tryEispGoDaemon(
     path,
     {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     },
-    env
+    env,
   );
   if (!daemonRes) return null;
   return forwardEispDaemonJson(daemonRes, fallbackError);

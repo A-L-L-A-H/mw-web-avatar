@@ -1,5 +1,8 @@
-import Link from 'next/link';
-import { AvatarMarkGlyph, type AvatarMarkVariant } from '@moonwitness/ui/components/avatar-glyphs';
+import Link from "next/link";
+import {
+  AvatarMarkGlyph,
+  type AvatarMarkVariant,
+} from "@moonwitness/ui/components/avatar-glyphs";
 
 type LogoProps = {
   className?: string;
@@ -27,7 +30,8 @@ export function AvatarMark({
   variant,
   idPrefix,
 }: LogoProps) {
-  const resolvedVariant: AvatarMarkVariant = variant ?? (reversed ? 'reversed' : 'standard');
+  const resolvedVariant: AvatarMarkVariant =
+    variant ?? (reversed ? "reversed" : "standard");
   return (
     <AvatarMarkGlyph
       className={className}
@@ -39,18 +43,27 @@ export function AvatarMark({
 }
 
 export function AvatarLogo({
-  className = '',
+  className = "",
   size = 32,
   reversed = false,
   variant,
   idPrefix,
-  href = '/',
+  href = "/",
   subtitle,
-  label = 'AVATAR home',
+  label = "AVATAR home",
 }: AvatarLogoProps) {
   return (
-    <Link href={href} className={`brand-lockup ${className}`.trim()} aria-label={label}>
-      <AvatarMark size={size} reversed={reversed} variant={variant} idPrefix={idPrefix} />
+    <Link
+      href={href}
+      className={`brand-lockup ${className}`.trim()}
+      aria-label={label}
+    >
+      <AvatarMark
+        size={size}
+        reversed={reversed}
+        variant={variant}
+        idPrefix={idPrefix}
+      />
       <span className="brand-word">
         AVATAR<span className="brand-period">.</span>
         {subtitle ? <small>{subtitle}</small> : null}

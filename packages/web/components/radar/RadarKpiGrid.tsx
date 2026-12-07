@@ -1,4 +1,4 @@
-import { formatBytes, type RadarOverview } from '@/lib/radar-engine';
+import { formatBytes, type RadarOverview } from "@/lib/radar-engine";
 
 interface Props {
   overview: RadarOverview;

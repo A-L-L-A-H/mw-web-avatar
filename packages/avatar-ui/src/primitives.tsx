@@ -1,12 +1,13 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import type { ButtonHTMLAttributes, ReactNode } from "react";
 
-export type StatusTone = 'neutral' | 'ok' | 'warn' | 'alert' | 'accent' | 'info';
-export type ButtonTone = 'primary' | 'dark' | 'merah' | 'ghost';
+export type StatusTone =
+  "neutral" | "ok" | "warn" | "alert" | "accent" | "info";
+export type ButtonTone = "primary" | "dark" | "merah" | "ghost";
 
 export function AvatarSectionKicker({
   left,
   right,
-  className = '',
+  className = "",
 }: {
   left: string;
   right?: string;
@@ -22,8 +23,8 @@ export function AvatarSectionKicker({
 
 export function AvatarStatusLabel({
   label,
-  tone = 'neutral',
-  className = '',
+  tone = "neutral",
+  className = "",
 }: {
   label: string;
   tone?: StatusTone;
@@ -52,7 +53,7 @@ export function AvatarMetricCell({
   tone?: StatusTone;
 }) {
   return (
-    <div className="avatar-metric-cell" data-tone={tone ?? 'neutral'}>
+    <div className="avatar-metric-cell" data-tone={tone ?? "neutral"}>
       <span className="avatar-metric-label">{label}</span>
       <strong className="avatar-metric-value">{value}</strong>
       {note ? <span className="avatar-metric-note">{note}</span> : null}
@@ -86,7 +87,7 @@ export function AvatarSpecimenPlate({
   meta,
   footerLeft,
   footerRight,
-  className = '',
+  className = "",
   children,
 }: {
   serial: string;
@@ -105,8 +106,8 @@ export function AvatarSpecimenPlate({
       <div className="avatar-specimen-body">{children}</div>
       {footerLeft || footerRight ? (
         <div className="avatar-specimen-foot">
-          <span>{footerLeft ?? ''}</span>
-          <span>{footerRight ?? ''}</span>
+          <span>{footerLeft ?? ""}</span>
+          <span>{footerRight ?? ""}</span>
         </div>
       ) : null}
     </div>
@@ -116,8 +117,8 @@ export function AvatarSpecimenPlate({
 export function AvatarInstrumentBay({
   kicker,
   status,
-  tone = 'ok',
-  className = '',
+  tone = "ok",
+  className = "",
   children,
 }: {
   kicker: string;
@@ -138,17 +139,17 @@ export function AvatarInstrumentBay({
 }
 
 export function AvatarNotice({
-  tone = 'neutral',
+  tone = "neutral",
   title,
   children,
-  className = '',
+  className = "",
 }: {
   tone?: StatusTone;
   title: string;
   children: ReactNode;
   className?: string;
 }) {
-  const role = tone === 'alert' || tone === 'warn' ? 'alert' : 'status';
+  const role = tone === "alert" || tone === "warn" ? "alert" : "status";
   return (
     <div
       className={`avatar-notice avatar-notice-${tone} ${className}`.trim()}
@@ -178,34 +179,34 @@ export interface AvatarButtonProps extends ButtonHTMLAttributes<HTMLButtonElemen
   loading?: boolean;
   loadingLabel?: string;
   children?: ReactNode;
-  type?: 'button' | 'reset' | 'submit';
+  type?: "button" | "reset" | "submit";
 }
 
 export function AvatarButton({
-  tone = 'dark',
+  tone = "dark",
   loading = false,
   loadingLabel,
   disabled,
-  className = '',
+  className = "",
   children,
-  type = 'button',
+  type = "button",
   ...rest
 }: AvatarButtonProps) {
   const toneClass =
-    tone === 'merah'
-      ? 'button-merah'
-      : tone === 'ghost'
-        ? 'button-ghost'
-        : tone === 'primary'
-          ? 'button-merah'
-          : 'button-dark';
+    tone === "merah"
+      ? "button-merah"
+      : tone === "ghost"
+        ? "button-ghost"
+        : tone === "primary"
+          ? "button-merah"
+          : "button-dark";
 
   return (
     <button
       type={type}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
-      className={`button ${toneClass} ${loading ? 'is-loading' : ''} ${className}`.trim()}
+      className={`button ${toneClass} ${loading ? "is-loading" : ""} ${className}`.trim()}
       {...rest}
     >
       {loading ? (

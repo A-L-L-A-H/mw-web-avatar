@@ -1,5 +1,5 @@
-import test from 'node:test';
-import assert from 'node:assert/strict';
+import test from "node:test";
+import assert from "node:assert/strict";
 import {
   buildCaloSnippets,
   buildSimulatedCaloReply,
@@ -8,29 +8,35 @@ import {
   estimateTokens,
   findCaloAlias,
   mintGuestKey,
-} from './calo-engine';
+} from "./calo-engine";
 
-test('CALO_ALIASES defines all 5 tongkrongan aliases including penipu-halu satire detector', () => {
+test("CALO_ALIASES defines all 5 tongkrongan aliases including penipu-halu satire detector", () => {
   const ids = CALO_ALIASES.map((a) => a.id);
-  assert.deepEqual(ids, ['calo-kilat', 'joki-naskah', 'dukun-kode', 'adem-adab', 'penipu-halu']);
+  assert.deepEqual(ids, [
+    "calo-kilat",
+    "joki-naskah",
+    "dukun-kode",
+    "adem-adab",
+    "penipu-halu",
+  ]);
 
-  const satire = findCaloAlias('penipu-halu');
+  const satire = findCaloAlias("penipu-halu");
   assert.ok(satire);
-  assert.equal(satire.moeLaneId, 'moe-audit-05');
-  assert.equal(satire.moeFallbackLaneId, 'moe-failover-standby');
+  assert.equal(satire.moeLaneId, "moe-audit-05");
+  assert.equal(satire.moeFallbackLaneId, "moe-failover-standby");
   assert.equal(satire.thinkingHigh, true);
   assert.match(satire.systemInstruction, /ANTI-TIPU|JUJUR/i);
 });
 
-test('mintGuestKey generates clean prefixed guest keys', () => {
+test("mintGuestKey generates clean prefixed guest keys", () => {
   const key = mintGuestKey();
   assert.match(key, /^calo-guest-[a-f0-9]{10}$/);
-  assert.equal(mintGuestKey('DEADBEEF99'), 'calo-guest-deadbeef99');
+  assert.equal(mintGuestKey("DEADBEEF99"), "calo-guest-deadbeef99");
 });
 
-test('CaloRateLimiter enforces 6 RPM sliding window and returns 429 retryAfterSec on 7th hit', () => {
+test("CaloRateLimiter enforces 6 RPM sliding window and returns 429 retryAfterSec on 7th hit", () => {
   const limiter = new CaloRateLimiter(6, 30);
-  const key = 'calo-guest-aabbccdd01';
+  const key = "calo-guest-aabbccdd01";
   const baseTime = Date.UTC(2026, 11, 1, 10, 0, 0);
 
   for (let i = 0; i < 6; i += 1) {
@@ -42,9 +48,11 @@ test('CaloRateLimiter enforces 6 RPM sliding window and returns 429 retryAfterSe
 
   const blocked = limiter.allow(key, baseTime + 15_000);
   assert.equal(blocked.allowed, false);
-  assert.equal(blocked.reason, 'rpm_exceeded');
+  assert.equal(blocked.reason, "rpm_exceeded");
   assert.equal(blocked.quota.rpmRemaining, 0);
-  assert.ok(blocked.quota.retryAfterSec >= 40 && blocked.quota.retryAfterSec <= 60);
+  assert.ok(
+    blocked.quota.retryAfterSec >= 40 && blocked.quota.retryAfterSec <= 60,
+  );
 
   // After 61 seconds from the first request, the sliding window opens again
   const recovered = limiter.allow(key, baseTime + 61_000);
@@ -52,9 +60,9 @@ test('CaloRateLimiter enforces 6 RPM sliding window and returns 429 retryAfterSe
   assert.equal(recovered.quota.dailyUsed, 7);
 });
 
-test('CaloRateLimiter enforces daily cap and resets across UTC day boundary', () => {
+test("CaloRateLimiter enforces daily cap and resets across UTC day boundary", () => {
   const limiter = new CaloRateLimiter(100, 3);
-  const key = 'calo-guest-daycap0001';
+  const key = "calo-guest-daycap0001";
   const day1 = Date.UTC(2026, 11, 1, 23, 55, 0);
 
   assert.equal(limiter.allow(key, day1).allowed, true);
@@ -63,7 +71,7 @@ test('CaloRateLimiter enforces daily cap and resets across UTC day boundary', ()
 
   const blocked = limiter.allow(key, day1 + 3000);
   assert.equal(blocked.allowed, false);
-  assert.equal(blocked.reason, 'daily_exceeded');
+  assert.equal(blocked.reason, "daily_exceeded");
   assert.equal(blocked.quota.dailyRemaining, 0);
   assert.ok(blocked.quota.retryAfterSec > 0);
 
@@ -75,34 +83,50 @@ test('CaloRateLimiter enforces daily cap and resets across UTC day boundary', ()
   assert.equal(freshDay.quota.dailyRemaining, 2);
 });
 
-test('buildSimulatedCaloReply labels MoE preview and failover cleanly with zero vendor leaks', () => {
-  const alias = findCaloAlias('penipu-halu')!;
-  const normal = buildSimulatedCaloReply(alias, 'Audit klaim AI 900% omzet', false, 'id');
+test("buildSimulatedCaloReply labels MoE preview and failover cleanly with zero vendor leaks", () => {
+  const alias = findCaloAlias("penipu-halu")!;
+  const normal = buildSimulatedCaloReply(
+    alias,
+    "Audit klaim AI 900% omzet",
+    false,
+    "id",
+  );
   assert.match(normal, /MoE/i);
   assert.match(normal, /penipu-halu/i);
   assert.match(normal, /moe-audit-05/);
   assert.doesNotMatch(normal, /FAILOVER MoE AKTIF/);
   assert.doesNotMatch(normal, /gemini|apps\/calo/i);
 
-  const failover = buildSimulatedCaloReply(alias, 'Audit klaim AI 900% omzet', true, 'id');
+  const failover = buildSimulatedCaloReply(
+    alias,
+    "Audit klaim AI 900% omzet",
+    true,
+    "id",
+  );
   assert.match(failover, /FAILOVER MoE AKTIF/);
   assert.match(failover, /moe-failover-standby/);
   assert.doesNotMatch(failover, /gemini|apps\/calo/i);
 });
 
-test('buildCaloSnippets outputs valid OpenAI-compatible cURL, TS, and Python snippets', () => {
+test("buildCaloSnippets outputs valid OpenAI-compatible cURL, TS, and Python snippets", () => {
   const snippets = buildCaloSnippets(
-    'https://avatar.net.id/',
-    'calo-guest-1234567890',
-    'dukun-kode'
+    "https://avatar.net.id/",
+    "calo-guest-1234567890",
+    "dukun-kode",
   );
   assert.equal(
-    snippets.curl.split('\n')[0],
-    'curl -X POST https://avatar.net.id/api/calo/v1/chat/completions \\'
+    snippets.curl.split("\n")[0],
+    "curl -X POST https://avatar.net.id/api/calo/v1/chat/completions \\",
   );
   assert.match(snippets.curl, /Authorization: Bearer calo-guest-1234567890/);
   assert.match(snippets.curl, /"model": "dukun-kode"/);
-  assert.match(snippets.typescript, /baseURL: "https:\/\/avatar\.net\.id\/api\/calo\/v1"/);
-  assert.match(snippets.python, /base_url="https:\/\/avatar\.net\.id\/api\/calo\/v1"/);
+  assert.match(
+    snippets.typescript,
+    /baseURL: "https:\/\/avatar\.net\.id\/api\/calo\/v1"/,
+  );
+  assert.match(
+    snippets.python,
+    /base_url="https:\/\/avatar\.net\.id\/api\/calo\/v1"/,
+  );
   assert.ok(estimateTokens(snippets.curl) > 10);
 });

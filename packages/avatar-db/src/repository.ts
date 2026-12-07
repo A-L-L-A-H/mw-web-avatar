@@ -17,16 +17,21 @@ import type {
   ProjectTaskUpdateInput,
   ProjectUpdateInput,
   ValidatedPublicInquiry,
-} from './domain/operations';
+} from "./domain/operations";
 
-export type DatabaseProviderName = 'firebase' | 'memory';
+export type DatabaseProviderName = "firebase" | "memory";
 
 /**
  * Storage-agnostic CRUD repository contract.
  * Adapters (Firebase, PostgreSQL, SQLite, In-Memory) implement this contract
  * while mapping domain entities to their underlying persistence engine.
  */
-export interface Repository<TEntity, TCreateInput, TUpdateInput, TFilter = Record<string, never>> {
+export interface Repository<
+  TEntity,
+  TCreateInput,
+  TUpdateInput,
+  TFilter = Record<string, never>,
+> {
   create(input: TCreateInput): Promise<TEntity>;
   getById(id: string): Promise<TEntity | null>;
   list(filter?: TFilter): Promise<TEntity[]>;
@@ -36,8 +41,15 @@ export interface Repository<TEntity, TCreateInput, TUpdateInput, TFilter = Recor
 
 export interface AdminRepository {
   listAdmins(): Promise<AdminProfile[]>;
-  upsertAdmin(input: AdminProfileUpsertInput, actor: AdminActor): Promise<AdminProfile>;
-  setAdminActive(uid: string, active: boolean, actor: AdminActor): Promise<void>;
+  upsertAdmin(
+    input: AdminProfileUpsertInput,
+    actor: AdminActor,
+  ): Promise<AdminProfile>;
+  setAdminActive(
+    uid: string,
+    active: boolean,
+    actor: AdminActor,
+  ): Promise<void>;
 }
 
 /**
@@ -52,21 +64,30 @@ export interface InquiryRepository extends Repository<
 > {
   createPublicInquiry(
     input: ValidatedPublicInquiry,
-    lookupHash?: string
+    lookupHash?: string,
   ): Promise<{ id: string; referenceCode: string }>;
-  getPublicStatusByHash(lookupHash: string): Promise<InquiryPublicStatus | null>;
+  getPublicStatusByHash(
+    lookupHash: string,
+  ): Promise<InquiryPublicStatus | null>;
   listInquiries(filter?: InquiryQueryFilter): Promise<Inquiry[]>;
   updateInquiry(id: string, patch: InquiryUpdateInput): Promise<void>;
   archiveInquiry(id: string): Promise<void>;
   deleteInquiry(id: string): Promise<void>;
-  convertToProjectAtomically(inquiry: Inquiry, actor: AdminActor): Promise<ConvertInquiryResult>;
+  convertToProjectAtomically(
+    inquiry: Inquiry,
+    actor: AdminActor,
+  ): Promise<ConvertInquiryResult>;
   listInquiryNotes(inquiryId: string): Promise<InquiryNote[]>;
   addInquiryNote(
     inquiryId: string,
     input: InquiryNoteCreateInput,
-    actor: AdminActor
+    actor: AdminActor,
   ): Promise<InquiryNote>;
-  toggleInquiryNoteComplete(inquiryId: string, noteId: string, completed: boolean): Promise<void>;
+  toggleInquiryNoteComplete(
+    inquiryId: string,
+    noteId: string,
+    completed: boolean,
+  ): Promise<void>;
   deleteInquiryNote(inquiryId: string, noteId: string): Promise<void>;
 }
 
@@ -78,19 +99,19 @@ export interface ProjectRepository {
   createProjectTask(
     projectId: string,
     input: ProjectTaskCreateInput,
-    actor: AdminActor
+    actor: AdminActor,
   ): Promise<ProjectTask>;
   updateProjectTask(
     projectId: string,
     taskId: string,
-    patch: ProjectTaskUpdateInput
+    patch: ProjectTaskUpdateInput,
   ): Promise<void>;
   deleteProjectTask(projectId: string, taskId: string): Promise<void>;
   listProjectActivity(projectId: string): Promise<ProjectActivity[]>;
   addProjectActivity(
     projectId: string,
     message: string,
-    actor: AdminActor
+    actor: AdminActor,
   ): Promise<ProjectActivity>;
 }
 

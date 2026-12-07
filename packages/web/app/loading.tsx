@@ -1,4 +1,4 @@
-import { AvatarSplitSpinner } from '@/components/brand/avatar-motion';
+import { AvatarSplitSpinner } from "@/components/brand/avatar-motion";
 
 export default function GlobalLoadingState() {
   return (

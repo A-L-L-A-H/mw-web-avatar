@@ -1,0 +1,25 @@
+{
+  "name": "mw-web-avatar",
+  "private": true,
+  "version": "2.1.0-rc.2",
+  "type": "module",
+  "scripts": {
+    "dev": "bun --filter @avatar/web dev",
+    "build": "bun --filter @avatar/web build",
+    "start": "bun --filter @avatar/web start",
+    "lint": "bun --filter @avatar/web lint && bun --filter @avatar/ui typecheck && bun --filter @avatar/db typecheck",
+    "typecheck": "bun --filter @avatar/web typecheck && bun --filter @avatar/ui typecheck && bun --filter @avatar/db typecheck",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "bun --filter @avatar/web test",
+    "db:build": "bun --filter @avatar/db build",
+    "ui:build": "bun --filter @avatar/ui build"
+  },
+  "devDependencies": {
+    "prettier": "^3.9.9"
+  },
+  "packageManager": "bun@1.4.5",
+  "workspaces": [
+    "packages/*"
+  ]
+}

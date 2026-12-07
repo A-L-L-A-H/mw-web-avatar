@@ -1,0 +1,39 @@
+{
+  "compilerOptions": {
+    "lib": ["dom", "dom.iterable", "esnext"],
+    "allowJs": true,
+    "target": "ES6",
+    "skipLibCheck": true,
+    "strict": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "react-jsx",
+    "incremental": true,
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "paths": {
+      "@/*": ["./*"],
+      "@avatar/db": ["../avatar-db/src/index.ts"],
+      "@avatar/db/*": ["../avatar-db/src/*"],
+      "@avatar/ui": ["../avatar-ui/dist/index.js"],
+      "@avatar/ui/*": ["../avatar-ui/*"]
+    }
+  },
+  "include": [
+    "next-env.d.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    ".next/types/**/*.ts",
+    ".next/dev/types/**/*.ts",
+    "../avatar-db/src/**/*.ts",
+    "../avatar-ui/**/*.ts"
+  ],
+  "exclude": ["node_modules", ".next"]
+}

@@ -56,16 +56,18 @@ jobs:
         run: docker build -t mw-web-avatar:${{ github.sha }} .
       - name: Healthcheck Test
         run: |
-          docker run -d --name test-app -p 3001:3001 mw-web-avatar:${{ github.sha }}
+          CONTAINER="avatar-ci-${{ github.run_id }}-${{ github.run_attempt }}"
+          docker rm -f "$CONTAINER" 2>/dev/null || true
+          docker run -d --name "$CONTAINER" -p 3001:3001 mw-web-avatar:${{ github.sha }}
           sleep 10
           if curl -f http://localhost:3001/api/health; then
             echo "Healthcheck passed"
           else
-            docker logs test-app
+            docker logs "$CONTAINER"
+            docker rm -f "$CONTAINER"
             exit 1
           fi
-          docker stop test-app
-          docker rm test-app
+          docker rm -f "$CONTAINER"
 
   ci-gate:
     name: CI Gate

@@ -11,7 +11,7 @@ Independent systems workshop website. Products: RADAR (network analytics), E-ISP
 - **Tailwind CSS 4** + shadcn/ui + @moonwitness/ui + @moonwitness/assets
 - **Motion** for animation
 - **Bun 1.4.5** package manager + runtime
-- **Workspace monorepo**: `@avatar/web`, `@avatar/ui`, `@avatar/db`
+- **Workspace monorepo**: `@avatar/web`, `@avatar/db`
 
 ## Quick Start
 
@@ -54,6 +54,15 @@ Optional:
 - `RADAR_API_URL` — enables live RADAR workbench mode
 - `NEXT_PUBLIC_CALO_API_URL` — CALO gateway for playground
 
+### Admin authentication
+
+Admin sign-in goes through mw-identity by default. Set `IDENTITY_JWKS_URL` to
+`https://identity.apps.e-isp.id/oauth2/jwks` and `IDENTITY_SESSION_SECRET` (32+ chars)
+in the deployment environment. The flow is login on mw-identity → `POST
+/api/identity/callback` with the access token → httpOnly `avatar_identity`
+cookie → `GET /api/identity/me` consumed by the admin shell. Set
+`NEXT_PUBLIC_IDENTITY_LOGIN=false` to keep the legacy Firebase Google popup.
+
 ## Workspace Structure
 
 ```
@@ -61,11 +70,21 @@ mw-web-avatar/
 ├── package.json                 # Root workspace config
 ├── packages/
 │   ├── web/                     # @avatar/web — Next.js app
-│   ├── ui/                      # @avatar/ui — Split-A brand components + tokens
 │   └── avatar-db/               # @avatar/db — Firebase / Memory adapters
-├── Dockerfile                   # Multi-stage production image
+├── Dockerfile                   # Multi-stage production image (build stage for compose)
+├── docker-compose.prd.yml       # Coolify Docker Compose deployment
 ├── .env.example                 # Environment template
 └── README.md
+
+## Deployment
+
+Coolify Docker Compose resource using the repo's GitHub App source:
+
+- Build pack: `dockercompose`
+- Compose file: `/docker-compose.prd.yml`
+- Domain: `https://avatar.net.id`
+- Service: `avatar-web`, port `3001`, healthcheck `GET /api/health`
+- Inject all `IDENTITY_*`, Firebase and webhook values in the Coolify environment.
 ```
 
 ## Deployment (Coolify)

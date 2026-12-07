@@ -50,9 +50,9 @@ mw-web-avatar/
 ├── package.json                 # Root workspace config
 ├── packages/
 │   ├── web/                     # @avatar/web — Next.js app (App Router)
-│   ├── ui/                      # @avatar/ui — Split-A brand components + tokens
 │   └── avatar-db/               # @avatar/db — Firebase / Memory adapters
-├── Dockerfile                   # Multi-stage production image
+├── Dockerfile                   # Multi-stage production image used by compose build
+├── docker-compose.prd.yml       # Coolify Docker Compose deployment
 ├── .env.example                 # Environment template
 └── README.md
 ```
@@ -62,16 +62,16 @@ mw-web-avatar/
 - `packages/web/next.config.mjs` — Next.js config (standalone output, CSP headers, transpilePackages)
 - `packages/web/tsconfig.json` — TypeScript config with workspace path aliases
 - `packages/web/package.json` — App dependencies + scripts
-- `packages/ui/package.json` — UI package (Vite build, tokens.css export)
 - `packages/avatar-db/package.json` — DB adapters (Firebase, Memory)
 
 ## Deployment
 
-- **Platform**: Coolify (Git service deploy)
+- **Platform**: Coolify (GitHub App source, Docker Compose build pack)
 - **Domain**: `avatar.net.id`
-- **Build**: Dockerfile multi-stage (deps → builder → runner)
+- **Compose**: `/docker-compose.prd.yml` (builds the multi-stage Dockerfile)
 - **Port**: 3001
 - **Healthcheck**: `GET /api/health`
+- **Auth**: mw-identity via `IDENTITY_*` env; `IDENTITY_SESSION_SECRET` injected by Coolify
 
 ## Security
 
@@ -82,7 +82,6 @@ mw-web-avatar/
 ## Ownership Boundaries
 
 - `@avatar/web` owns the Next.js app, routes, components, API routes.
-- `@avatar/ui` owns Split-A brand components, design tokens, CSS.
 - `@avatar/db` owns data adapters (Firebase, Memory) and shared types.
 
 ## Source-of-Truth Pointers

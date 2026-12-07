@@ -17,6 +17,7 @@ import {
   subscribeAdminAuth,
   verifyAdminRole,
 } from "@/lib/adapters/firebase/client";
+import { IDENTITY_BASE_URL, IDENTITY_LOGIN_PATH } from "@/lib/identity-routes";
 import {
   type AdminActor,
   type AdminProfile,
@@ -84,37 +85,78 @@ export function AdminDashboard({ locale }: { locale: Locale }) {
   }, []);
 
   useEffect(() => {
-    const unsubscribe = subscribeAdminAuth((user) => {
-      if (!user) {
-        setActor(null);
-        setSignedOutEmail(null);
-        setAuthState("signed_out");
-        return;
-      }
-      setAuthState("loading");
-      void verifyAdminRole(user)
-        .then((res) => {
-          if (res.isAdmin && res.role) {
-            setActor({
-              uid: user.uid,
-              email: user.email || "",
-              displayName: user.displayName || user.email || "AVATAR Admin",
-              role: res.role,
-            });
-            setAuthState("authorized");
-          } else {
+    let active = true;
+    setAuthState("loading");
+    void fetch("/api/identity/me", { cache: "no-store" })
+      .then(async (res) =>
+        res.ok
+          ? ((await res.json()) as {
+              authenticated: boolean;
+              user: {
+                id: string;
+                email: string;
+                displayName: string;
+                role: "owner" | "admin";
+              };
+            })
+          : null,
+      )
+      .then((identity) => {
+        if (!active) return;
+        if (identity?.authenticated) {
+          setActor({
+            uid: identity.user.id,
+            email: identity.user.email,
+            displayName: identity.user.displayName,
+            role: identity.user.role,
+          });
+          setAuthState("authorized");
+          return;
+        }
+        const unsubscribe = subscribeAdminAuth((user) => {
+          if (!active) return;
+          if (!user) {
             setActor(null);
-            setSignedOutEmail(user.email || user.uid);
-            setAuthState("unauthorized");
+            setSignedOutEmail(null);
+            setAuthState("signed_out");
+            return;
           }
-        })
-        .catch(() => {
-          setActor(null);
-          setSignedOutEmail(user.email || user.uid);
-          setAuthState("unauthorized");
+          setAuthState("loading");
+          void verifyAdminRole(user)
+            .then((res) => {
+              if (!active) return;
+              if (res.isAdmin && res.role) {
+                setActor({
+                  uid: user.uid,
+                  email: user.email || "",
+                  displayName: user.displayName || user.email || "AVATAR Admin",
+                  role: res.role,
+                });
+                setAuthState("authorized");
+              } else {
+                setActor(null);
+                setSignedOutEmail(user.email || user.uid);
+                setAuthState("unauthorized");
+              }
+            })
+            .catch(() => {
+              if (!active) return;
+              setActor(null);
+              setSignedOutEmail(user.email || user.uid);
+              setAuthState("unauthorized");
+            });
         });
-    });
-    return unsubscribe;
+        cleanup = unsubscribe;
+      })
+      .catch(() => {
+        if (!active) return;
+        setAuthState("signed_out");
+      });
+    let cleanup: (() => void) | undefined;
+    return () => {
+      active = false;
+      cleanup?.();
+    };
   }, []);
 
   const refreshWorkspace = useCallback(async () => {
@@ -199,6 +241,13 @@ export function AdminDashboard({ locale }: { locale: Locale }) {
 
   async function handleSignIn() {
     setAuthError(null);
+    if (process.env.NEXT_PUBLIC_IDENTITY_LOGIN !== "false") {
+      const callback = `${window.location.origin}/api/identity/callback`;
+      const login = new URL(`${IDENTITY_BASE_URL}${IDENTITY_LOGIN_PATH}`);
+      login.searchParams.set("return_to", callback);
+      window.location.assign(login.toString());
+      return;
+    }
     try {
       await signInWithGoogleAdmin();
     } catch (err) {
@@ -213,6 +262,12 @@ export function AdminDashboard({ locale }: { locale: Locale }) {
   }
 
   async function handleSignOut() {
+    await fetch("/api/identity/logout", { method: "POST" }).catch(() => null);
+    if (process.env.NEXT_PUBLIC_IDENTITY_LOGIN !== "false") {
+      setActor(null);
+      setAuthState("signed_out");
+      return;
+    }
     await signOutAdmin();
     setInquiries([]);
     setProjects([]);

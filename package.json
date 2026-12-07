@@ -7,19 +7,17 @@
     "dev": "bun --filter @avatar/web dev",
     "build": "bun --filter @avatar/web build",
     "start": "bun --filter @avatar/web start",
-    "lint": "bun --filter @avatar/web lint && bun --filter @avatar/ui typecheck",
-    "typecheck": "bun --filter @avatar/web typecheck && bun --filter @avatar/ui typecheck",
+    "lint": "bun --filter @avatar/web lint",
+    "typecheck": "bun --filter @avatar/web typecheck",
     "test": "bun test packages/web/lib packages/avatar-db/src",
     "format": "prettier --write .",
-    "format:check": "prettier --check .",
-    "ui:build": "bun --filter @avatar/ui build"
+    "format:check": "prettier --check ."
   },
   "devDependencies": {
-    "prettier": "^3.9.9",
-    "vite": "^8.4.0"
+    "prettier": "^3.9.9"
   },
   "packageManager": "bun@1.4.5",
   "workspaces": [
-    "packages/*"
+    "packages/avatar-db"
   ]
 }

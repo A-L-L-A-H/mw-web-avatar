@@ -21,9 +21,7 @@
     "paths": {
       "@/*": ["./*"],
       "@avatar/db": ["../avatar-db/src/index.ts"],
-      "@avatar/db/*": ["../avatar-db/src/*"],
-      "@avatar/ui": ["../avatar-ui/dist/index.js"],
-      "@avatar/ui/*": ["../avatar-ui/*"]
+      "@avatar/db/*": ["../avatar-db/src/*"]
     }
   },
   "include": [
@@ -35,8 +33,7 @@
     "../avatar-db/src/index.ts",
     "../avatar-db/src/adapters/**/*.ts",
     "../avatar-db/src/domain/**/*.ts",
-    "../avatar-db/src/repository.ts",
-    "../avatar-ui/**/*.ts"
+    "../avatar-db/src/repository.ts"
   ],
   "exclude": ["node_modules", ".next", "../avatar-db/src/__tests__"]
 }

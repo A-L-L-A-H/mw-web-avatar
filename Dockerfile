@@ -19,13 +19,14 @@ FROM oven/bun:1.4.5-alpine AS runner
 WORKDIR /app
 
 RUN addgroup -g 1001 -S appgroup && adduser -S appuser -u 1001
-USER appuser
 
-COPY --from=builder --chown=appuser:appgroup /app/node_modules ./node_modules
-COPY --from=builder --chown=appuser:appgroup /app/packages/web/.next/standalone ./packages/web/.next/standalone
+# Standalone output mirrors the repo layout (outputFileTracingRoot = repo root):
+#   .next/standalone/packages/web/server.js, .next/standalone/node_modules, ...
+COPY --from=builder --chown=appuser:appgroup /app/packages/web/.next/standalone ./
 COPY --from=builder --chown=appuser:appgroup /app/packages/web/.next/static ./packages/web/.next/static
 COPY --from=builder --chown=appuser:appgroup /app/packages/web/public ./packages/web/public
-COPY --from=builder --chown=appuser:appgroup /app/package.json ./
+
+USER appuser
 
 ENV NODE_ENV=production
 ENV PORT=3001
@@ -35,4 +36,4 @@ EXPOSE 3001
 HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \
   CMD wget --no-verbose --tries=1 --spider http://localhost:3001/api/health || exit 1
 
-CMD ["bun", "packages/web/.next/standalone/server.js"]
+CMD ["bun", "packages/web/server.js"]

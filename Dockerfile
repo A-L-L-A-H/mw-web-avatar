@@ -9,8 +9,8 @@ RUN bun install --frozen-lockfile
 # Stage 2: Build
 FROM oven/bun:1.4.5-alpine AS builder
 WORKDIR /app
-ENV PATH="/app/node_modules/.bin:$PATH"
-COPY --from=deps /app/node_modules ./node_modules
+ENV PATH="/app/node_modules/.bin:/app/packages/web/node_modules/.bin:$PATH"
+COPY --from=deps /app ./
 COPY . .
 RUN bun run build
 

@@ -15,7 +15,8 @@
     "ui:build": "bun --filter @avatar/ui build"
   },
   "devDependencies": {
-    "prettier": "^3.9.9"
+    "prettier": "^3.9.9",
+    "vite": "^8.4.0"
   },
   "packageManager": "bun@1.4.5",
   "workspaces": [

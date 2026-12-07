@@ -73,7 +73,7 @@ export function SiteHeader() {
 
   const otherLocale: Locale = locale === "en" ? "id" : "en";
   const localPath = (pathname ?? "/en").replace(/^\/(en|id)/, "");
-  const navSlugs = ["products", "services", "workshop", "about"] as const;
+  const navSlugs = ["products", "services", "tools", "workshop", "about"] as const;
   function rememberLocale(next: Locale) {
     document.cookie = `avatar_locale=${next}; path=/; max-age=31536000; SameSite=Lax`;
   }
@@ -435,7 +435,7 @@ export function SiteHeader() {
                 ↑↓ {locale === "id" ? "PILIH" : "NAVIGATE"} · ↵{" "}
                 {locale === "id" ? "BUKA" : "OPEN"} · ESC
               </span>
-              <span>A-L-L-A-H.COM X AVATAR.NET.ID</span>
+              <span>AVATAR.NET.ID</span>
             </div>
           </div>
         </div>
@@ -512,15 +512,16 @@ export function SiteFooter() {
           <ArrowUpRight size={17} />
         </Link>
       </div>
-      <div className="footer-collab" aria-label="A-L-L-A-H.COM X AVATAR.NET.ID">
+      <div className="footer-collab" aria-label="AVATAR.NET.ID">
         <span className="footer-collab-meta">06°S · WIB · MERAH PERAK</span>
         <div className="footer-collab-mark">
-          <span>A-L-L-A-H.COM</span>
-          <span className="footer-collab-x" aria-hidden="true">
-            X
-          </span>
           <span>AVATAR.NET.ID</span>
         </div>
+        <address className="footer-collab-address">
+          Ruko Grand Galaxy City Blok RRG 5 No.87<br />
+          Jakasetia, Bekasi Selatan, Kota Bekasi, Jawa Barat 17147<br />
+          Indonesia
+        </address>
         <span className="footer-collab-meta">{t.built}</span>
       </div>
       <div className="footer-bottom">

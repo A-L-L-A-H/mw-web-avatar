@@ -15,12 +15,12 @@ const INTRO_BEATS = {
   id: [
     { step: "01", word: "NYALAIN", note: "KOPI PANAS · 06°S" },
     { step: "02", word: "BONGKAR", note: "NAKAL TAPI BERADAB" },
-    { step: "03", word: "GAS.", note: "A-L-L-A-H.COM X AVATAR.NET.ID" },
+    { step: "03", word: "GAS.", note: "AVATAR.NET.ID" },
   ],
   en: [
     { step: "01", word: "SPARK", note: "HOT COFFEE · 06°S" },
     { step: "02", word: "BREAK", note: "ROGUE STYLE · CLEAN HANDS" },
-    { step: "03", word: "SHIP.", note: "A-L-L-A-H.COM X AVATAR.NET.ID" },
+    { step: "03", word: "SHIP.", note: "AVATAR.NET.ID" },
   ],
 } as const;
 

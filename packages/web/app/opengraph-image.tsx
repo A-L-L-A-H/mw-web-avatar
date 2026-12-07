@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 export const alt =
-  "AVATAR — Agak Nakal, Kerja Kelar | A-L-L-A-H.COM X AVATAR.NET.ID";
+  "AVATAR — Agak Nakal, Kerja Kelar | AVATAR.NET.ID";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -163,18 +163,6 @@ export default function OpenGraphImage() {
             letterSpacing: "0.08em",
           }}
         >
-          <span>A-L-L-A-H.COM</span>
-          <span
-            style={{
-              backgroundColor: "#ce1126",
-              color: "#ffffff",
-              padding: "2px 10px",
-              fontSize: "20px",
-              fontWeight: 900,
-            }}
-          >
-            X
-          </span>
           <span>AVATAR.NET.ID</span>
         </div>
         <span

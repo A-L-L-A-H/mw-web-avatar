@@ -18,6 +18,7 @@
   },
   "packageManager": "bun@1.4.5",
   "workspaces": [
-    "packages/avatar-db"
+    "packages/avatar-db",
+    "packages/web"
   ]
 }

@@ -72,7 +72,10 @@ const privacy: LegalDoc = {
       ],
     },
     {
-      heading: bi("RADAR and E-ISP on your gear", "RADAR dan E-ISP di perangkat Anda"),
+      heading: bi(
+        "RADAR and E-ISP on your gear",
+        "RADAR dan E-ISP di perangkat Anda",
+      ),
       body: [
         bi(
           "These products are local-first by design: DNS names, router counters, and billing records are written to files you own on hardware you control. Nothing is uploaded to AVATAR servers — there is no telemetry channel to upload to.",

@@ -46,7 +46,12 @@ const HERO_VARIANTS = {
       cta: "Kenalin RADAR",
     },
     {
-      headline: ["KECACAUAN ADALAH", "MEDIUM KAMI.", "KERAPIAN ADALAH", "HASIL KAMI."],
+      headline: [
+        "KECACAUAN ADALAH",
+        "MEDIUM KAMI.",
+        "KERAPIAN ADALAH",
+        "HASIL KAMI.",
+      ],
       sub: "Kami bikin alat yang beneran orang suka pakai. Nggak drama 80 slide. Cuma tangan bersih, kerjaan kelar.",
       cta: "Intip mainan kami",
     },
@@ -88,8 +93,21 @@ export function DynamicHero({ locale }: DynamicHeroProps) {
     return () => clearInterval(interval);
   }, []);
 
-  const ArrowUpRightIcon = ({ size, ...props }: { size?: number } & React.SVGProps<SVGSVGElement>) => (
-    <svg {...props} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width={size} height={size}>
+  const ArrowUpRightIcon = ({
+    size,
+    ...props
+  }: { size?: number } & React.SVGProps<SVGSVGElement>) => (
+    <svg
+      {...props}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      width={size}
+      height={size}
+    >
       <path d="M18 15l-6-6-6 6" />
     </svg>
   );
@@ -132,7 +150,10 @@ export function DynamicHero({ locale }: DynamicHeroProps) {
 
         <p className="hero-sub">{current.sub}</p>
         <div className="hero-actions">
-          <Link className="button button-dark" href={localizedPath(locale, "products")}>
+          <Link
+            className="button button-dark"
+            href={localizedPath(locale, "products")}
+          >
             {current.cta}
             <ArrowUpRightIcon size={17} />
           </Link>
@@ -146,19 +167,41 @@ export function DynamicHero({ locale }: DynamicHeroProps) {
       <section className="hero-features" aria-label="Feature highlights">
         <div className="feature-grid">
           {[
-            { label: { en: "Lightning Fast", id: "Cepat Kilat" }, desc: { en: "Sub-second inference", id: "Inferensi Sub-Detik" } },
-            { label: { en: "Privacy First", id: "Privasi Utama" }, desc: { en: "Your data stays yours", id: "Data Tetap Milikmu" } },
-            { label: { en: "Local-First", id: "Lokal Dulu" }, desc: { en: "Runs on your gear", id: "Jalan di Perangkatmu" } },
-            { label: { en: "Mixture-of-Experts", id: "Mixture-of-Experts" }, desc: { en: "5 specialist personas", id: "5 Persona Spesialis" } },
-            { label: { en: "Network Native", id: "Native Jaringan" }, desc: { en: "MikroTik native", id: "Native MikroTik" } },
-            { label: { en: "OpenAI Compatible", id: "Kompatibel OpenAI" }, desc: { en: "Drop-in replacement", id: "Ganti Langsung" } },
+            {
+              label: { en: "Lightning Fast", id: "Cepat Kilat" },
+              desc: { en: "Sub-second inference", id: "Inferensi Sub-Detik" },
+            },
+            {
+              label: { en: "Privacy First", id: "Privasi Utama" },
+              desc: { en: "Your data stays yours", id: "Data Tetap Milikmu" },
+            },
+            {
+              label: { en: "Local-First", id: "Lokal Dulu" },
+              desc: { en: "Runs on your gear", id: "Jalan di Perangkatmu" },
+            },
+            {
+              label: { en: "Mixture-of-Experts", id: "Mixture-of-Experts" },
+              desc: { en: "5 specialist personas", id: "5 Persona Spesialis" },
+            },
+            {
+              label: { en: "Network Native", id: "Native Jaringan" },
+              desc: { en: "MikroTik native", id: "Native MikroTik" },
+            },
+            {
+              label: { en: "OpenAI Compatible", id: "Kompatibel OpenAI" },
+              desc: { en: "Drop-in replacement", id: "Ganti Langsung" },
+            },
           ].map((item, i) => (
             <motion.div
               key={i}
               className="feature-card"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3 + i * 0.08, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+              transition={{
+                delay: 0.3 + i * 0.08,
+                duration: 0.5,
+                ease: [0.16, 1, 0.3, 1],
+              }}
             >
               <h4>{item.label[locale === "id" ? "id" : "en"]}</h4>
               <p>{item.desc[locale === "id" ? "id" : "en"]}</p>

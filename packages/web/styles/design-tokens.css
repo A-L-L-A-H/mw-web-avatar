@@ -6,35 +6,35 @@
 
 :root {
   /* Colors — Light Theme (Default) */
-  --color-merah: #CE1126;
-  --color-merah-dark: #A00E1E;
-  --color-merah-light: #FDECEC;
-  --color-merah-border: #B9101C;
+  --color-merah: #ce1126;
+  --color-merah-dark: #a00e1e;
+  --color-merah-light: #fdecec;
+  --color-merah-border: #b9101c;
 
-  --color-perak: #F5F5F0;
-  --color-perak-dark: #E8E6E0;
-  --color-perak-border: #D4D0C8;
-  --color-perak-muted: #8B8680;
-  --color-perak-ink: #3D3A36;
+  --color-perak: #f5f5f0;
+  --color-perak-dark: #e8e6e0;
+  --color-perak-border: #d4d0c8;
+  --color-perak-muted: #8b8680;
+  --color-perak-ink: #3d3a36;
 
-  --color-obsidian: #0F1012;
+  --color-obsidian: #0f1012;
   --color-obsidian-surface: #151619;
-  --color-obsidian-border: #1D1E22;
-  --color-obsidian-muted: #6E6D6C;
+  --color-obsidian-border: #1d1e22;
+  --color-obsidian-muted: #6e6d6c;
 
-  --color-amber: #F59E0B;
-  --color-amber-dark: #B45309;
-  --color-emerald: #10B981;
+  --color-amber: #f59e0b;
+  --color-amber-dark: #b45309;
+  --color-emerald: #10b981;
   --color-emerald-dark: #059669;
-  --color-violet: #8B5CF6;
-  --color-violet-dark: #7C3AED;
-  --color-cyan: #06B6D4;
-  --color-cyan-dark: #0891B2;
+  --color-violet: #8b5cf6;
+  --color-violet-dark: #7c3aed;
+  --color-cyan: #06b6d4;
+  --color-cyan-dark: #0891b2;
 
-  --color-success: #10B981;
-  --color-warning: #F59E0B;
-  --color-error: #CE1126;
-  --color-info: #06B6D4;
+  --color-success: #10b981;
+  --color-warning: #f59e0b;
+  --color-error: #ce1126;
+  --color-info: #06b6d4;
 
   /* Semantic color mappings (light theme) */
   --color-primary: var(--color-merah);
@@ -53,9 +53,11 @@
 
   /* Typography */
   --font-sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
-  --font-sans-condensed: "IBM Plex Sans Condensed", system-ui, -apple-system, sans-serif;
+  --font-sans-condensed:
+    "IBM Plex Sans Condensed", system-ui, -apple-system, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
-  --font-display: "IBM Plex Sans Condensed", system-ui, -apple-system, sans-serif;
+  --font-display:
+    "IBM Plex Sans Condensed", system-ui, -apple-system, sans-serif;
 
   /* Fluid Type Scale (--text-* so family tokens are never clobbered) */
   --text-display: clamp(48px, 8vw, 96px);
@@ -97,8 +99,9 @@
   /* Shadows */
   --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
   --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
-  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
-  --shadow-merah: 0 0 0 1px #CE1126, 0 8px 24px -4px rgb(206 17 38 / 0.35);
+  --shadow-lg:
+    0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --shadow-merah: 0 0 0 1px #ce1126, 0 8px 24px -4px rgb(206 17 38 / 0.35);
 
   /* Z-Index */
   --z-hide: -1;
@@ -123,27 +126,27 @@
 
 /* Dark Theme */
 [data-theme="dark"] {
-  --color-merah: #CE1126;
-  --color-merah-dark: #E53E3E;
-  --color-merah-light: #2D0A0C;
-  --color-merah-border: #E53E3E;
+  --color-merah: #ce1126;
+  --color-merah-dark: #e53e3e;
+  --color-merah-light: #2d0a0c;
+  --color-merah-border: #e53e3e;
 
-  --color-perak: #1D1E22;
-  --color-perak-dark: #2D2E36;
-  --color-perak-border: #2D2E36;
-  --color-perak-muted: #6E6D6C;
-  --color-perak-ink: #F5F5F0;
+  --color-perak: #1d1e22;
+  --color-perak-dark: #2d2e36;
+  --color-perak-border: #2d2e36;
+  --color-perak-muted: #6e6d6c;
+  --color-perak-ink: #f5f5f0;
 
-  --color-obsidian: #F5F5F0;
-  --color-obsidian-surface: #E8E6E0;
-  --color-obsidian-border: #D4D0C8;
-  --color-obsidian-muted: #8B8680;
+  --color-obsidian: #f5f5f0;
+  --color-obsidian-surface: #e8e6e0;
+  --color-obsidian-border: #d4d0c8;
+  --color-obsidian-muted: #8b8680;
 
   /* Semantic mappings (dark theme) */
   --color-primary: var(--color-merah);
-  --color-primary-hover: #E53E3E;
-  --color-primary-light: #2D0A0C;
-  --color-primary-border: #E53E3E;
+  --color-primary-hover: #e53e3e;
+  --color-primary-light: #2d0a0c;
+  --color-primary-border: #e53e3e;
 
   --color-surface: var(--color-obsidian-surface);
   --color-surface-hover: var(--color-obsidian-border);
@@ -156,28 +159,64 @@
 }
 
 /* Utility classes for direct use */
-.text-merah { color: var(--color-merah); }
-.text-merah-dark { color: var(--color-merah-dark); }
-.text-merah-light { color: var(--color-merah-light); }
-.bg-merah { background-color: var(--color-merah); }
-.bg-merah-light { background-color: var(--color-merah-light); }
-.border-merah { border-color: var(--color-merah-border); }
+.text-merah {
+  color: var(--color-merah);
+}
+.text-merah-dark {
+  color: var(--color-merah-dark);
+}
+.text-merah-light {
+  color: var(--color-merah-light);
+}
+.bg-merah {
+  background-color: var(--color-merah);
+}
+.bg-merah-light {
+  background-color: var(--color-merah-light);
+}
+.border-merah {
+  border-color: var(--color-merah-border);
+}
 
-.text-perak { color: var(--color-perak); }
-.text-perak-dark { color: var(--color-perak-dark); }
-.bg-perak { background-color: var(--color-perak); }
-.bg-perak-dark { background-color: var(--color-perak-dark); }
+.text-perak {
+  color: var(--color-perak);
+}
+.text-perak-dark {
+  color: var(--color-perak-dark);
+}
+.bg-perak {
+  background-color: var(--color-perak);
+}
+.bg-perak-dark {
+  background-color: var(--color-perak-dark);
+}
 
-.text-obsidian { color: var(--color-obsidian); }
-.bg-obsidian { background-color: var(--color-obsidian); }
-.bg-obsidian-surface { background-color: var(--color-obsidian-surface); }
+.text-obsidian {
+  color: var(--color-obsidian);
+}
+.bg-obsidian {
+  background-color: var(--color-obsidian);
+}
+.bg-obsidian-surface {
+  background-color: var(--color-obsidian-surface);
+}
 
-.text-emerald { color: var(--color-emerald); }
-.text-amber { color: var(--color-amber); }
-.text-violet { color: var(--color-violet); }
-.text-cyan { color: var(--color-cyan); }
+.text-emerald {
+  color: var(--color-emerald);
+}
+.text-amber {
+  color: var(--color-amber);
+}
+.text-violet {
+  color: var(--color-violet);
+}
+.text-cyan {
+  color: var(--color-cyan);
+}
 
-.bg-merah-shadow { box-shadow: var(--shadow-merah); }
+.bg-merah-shadow {
+  box-shadow: var(--shadow-merah);
+}
 
 .split-highlight {
   position: relative;
@@ -217,16 +256,28 @@
   flex: none;
 }
 
-.merah-dot { color: var(--color-merah); }
-.orange-dot { color: var(--color-amber); }
+.merah-dot {
+  color: var(--color-merah);
+}
+.orange-dot {
+  color: var(--color-amber);
+}
 
 /* Motion utilities */
-.motion-shutter { transition: var(--motion-shutter); }
-.motion-route { transition: var(--motion-route); }
-.motion-smooth { transition: var(--motion-smooth); }
+.motion-shutter {
+  transition: var(--motion-shutter);
+}
+.motion-route {
+  transition: var(--motion-route);
+}
+.motion-smooth {
+  transition: var(--motion-smooth);
+}
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;

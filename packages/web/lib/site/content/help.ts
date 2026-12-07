@@ -68,10 +68,7 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
     articles: [
       {
         slug: "invoice-payment",
-        question: bi(
-          "How do I pay an invoice?",
-          "Cara bayar invoice gimana?",
-        ),
+        question: bi("How do I pay an invoice?", "Cara bayar invoice gimana?"),
         answer: [
           bi(
             "Indonesian invoices carry a QRIS code and bank transfer details; international ones take a card. Scan, settle, and the status flips automatically — no need to email us a screenshot unless something does not match.",
@@ -92,7 +89,14 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
             "Upgrade langsung berlaku dengan pembagian proporsional. Downgrade menunggu perpanjangan biar hari yang lo bayar nggak hangus. Kalau mau diskusi dulu, kirim brief — manusia yang jawab, bukan bot sales.",
           ),
         ],
-        keywords: ["upgrade", "downgrade", "change", "plan", "cancel", "prorate"],
+        keywords: [
+          "upgrade",
+          "downgrade",
+          "change",
+          "plan",
+          "cancel",
+          "prorate",
+        ],
       },
     ],
   },
@@ -106,10 +110,7 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
     articles: [
       {
         slug: "status-429",
-        question: bi(
-          "Why am I getting HTTP 429?",
-          "Kenapa kena HTTP 429?",
-        ),
+        question: bi("Why am I getting HTTP 429?", "Kenapa kena HTTP 429?"),
         answer: [
           bi(
             "CALO free guest keys allow 6 requests per minute and 30 per day. The response carries a Retry-After header in seconds — honour it instead of retrying in a loop, and the lane frees up by itself.",
@@ -162,7 +163,14 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
             "Sesi konsol bertahan 15 menit dan terikat mw-identity. Masuk lagi, dan pastikan IDENTITY_JWKS_URL sudah diisi di lingkungan deployment — tanpa itu setiap token sengaja dibaca tidak valid.",
           ),
         ],
-        keywords: ["admin", "login", "auth", "unauthorized", "identity", "cookie"],
+        keywords: [
+          "admin",
+          "login",
+          "auth",
+          "unauthorized",
+          "identity",
+          "cookie",
+        ],
       },
     ],
   },
@@ -176,10 +184,7 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
     articles: [
       {
         slug: "export-data",
-        question: bi(
-          "How do I export my data?",
-          "Cara ekspor data saya?",
-        ),
+        question: bi("How do I export my data?", "Cara ekspor data saya?"),
         answer: [
           bi(
             "RADAR and E-ISP write portable JSON you can copy straight out of the data directory. For workspace data, use Settings → Data, or send an export request through the contact page and we hand back an archive.",

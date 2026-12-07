@@ -30,7 +30,7 @@ export function PageHero({
 }: {
   kicker: string;
   kickerRight?: string;
-  titleLines: string[];
+  titleLines: readonly string[];
   accentLastLine?: boolean;
   description?: string;
   actions?: ReactNode;
@@ -88,11 +88,7 @@ export function Section({
   return (
     <section
       id={id}
-      className={cn(
-        "ent-section",
-        `ent-section--${tone}`,
-        className,
-      )}
+      className={cn("ent-section", `ent-section--${tone}`, className)}
       aria-label={ariaLabel}
       aria-labelledby={ariaLabelledBy}
     >
@@ -245,7 +241,7 @@ export function ClosingCta({
   title: string;
   copy?: string;
   actions?: ReactNode;
-  tone?: "ink" | "merah" | "paper";
+  tone?: "ink" | "merah" | "paper" | "surface";
 }) {
   return (
     <Section tone={tone} className="ent-cta">

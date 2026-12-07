@@ -1,11 +1,7 @@
 import { bi, type Bi } from "@/lib/site/copy";
 
 export type ServiceState =
-  | "operational"
-  | "degraded"
-  | "outage"
-  | "maintenance"
-  | "unknown";
+  "operational" | "degraded" | "outage" | "maintenance" | "unknown";
 
 export const SERVICE_STATE_LABELS: Record<ServiceState, Bi> = {
   operational: bi("Operational", "Normal"),

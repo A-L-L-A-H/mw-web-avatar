@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import type { Bi } from "@/lib/site/copy";
 
-const siteOrigin = (process.env.APP_URL?.trim() || "https://avatar.net.id").replace(
-  /\/+$/,
-  "",
-);
+const siteOrigin = (
+  process.env.APP_URL?.trim() || "https://avatar.net.id"
+).replace(/\/+$/, "");
 
 export { siteOrigin };
 
@@ -37,6 +36,7 @@ export function buildPageMetadata({
   keywords,
   robots,
   ogImageAlt,
+  rss = false,
 }: {
   locale: string;
   path: string;
@@ -46,6 +46,7 @@ export function buildPageMetadata({
   keywords?: string[];
   robots?: Metadata["robots"];
   ogImageAlt?: string;
+  rss?: boolean;
 }): Metadata {
   const canonicalPath = canonical(locale, path);
   const isId = locale === "id";
@@ -56,6 +57,7 @@ export function buildPageMetadata({
     alternates: {
       canonical: canonicalPath,
       languages: languageAlternates(path),
+      ...(rss ? { types: { "application/rss+xml": "/blog/rss.xml" } } : {}),
     },
     robots,
     openGraph: {
@@ -73,7 +75,9 @@ export function buildPageMetadata({
       title,
       description,
       images: ["/opengraph-image"],
-      ...(ogImageAlt ? { images: [{ url: "/opengraph-image", alt: ogImageAlt }] } : {}),
+      ...(ogImageAlt
+        ? { images: [{ url: "/opengraph-image", alt: ogImageAlt }] }
+        : {}),
     },
   };
 }
@@ -133,7 +137,7 @@ export function faqJsonLd({
   items,
 }: {
   locale: string;
-  items: { question: Bi; answer: Bi }[];
+  items: readonly { question: Bi; answer: Bi }[];
 }) {
   return {
     "@context": "https://schema.org",

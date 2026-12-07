@@ -9,6 +9,7 @@ import { cookies, headers } from "next/headers";
 import "./globals.css";
 
 import { AvatarStageMotion } from "@/components/brand/avatar-motion";
+import { LiveChat } from "@/components/chat/live-chat";
 import { SiteFooter, SiteHeader } from "@/components/site-shell";
 
 const barlowCondensed = Barlow_Condensed({
@@ -141,6 +142,7 @@ export default async function RootLayout({
         <SiteHeader />
         <AvatarStageMotion>{children}</AvatarStageMotion>
         <SiteFooter />
+        <LiveChat locale={locale} />
         {process.env.NODE_ENV === "production" && <Analytics />}
       </body>
     </html>

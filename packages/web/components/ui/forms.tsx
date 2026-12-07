@@ -21,7 +21,10 @@ export function Field({
   error?: string | null;
   required?: boolean;
   htmlFor?: string;
-  children: (describedBy: string | undefined, errorId: string | undefined) => ReactNode;
+  children: (
+    describedBy: string | undefined,
+    errorId: string | undefined,
+  ) => ReactNode;
   className?: string;
 }) {
   const generatedId = useId();

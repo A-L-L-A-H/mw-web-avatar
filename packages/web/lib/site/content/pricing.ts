@@ -63,11 +63,17 @@ export const PRICING_TIERS: readonly PricingTier[] = [
         included: true,
       },
       {
-        label: bi("RADAR workbench (local, BYO gear)", "Workbench RADAR (lokal, perangkat sendiri)"),
+        label: bi(
+          "RADAR workbench (local, BYO gear)",
+          "Workbench RADAR (lokal, perangkat sendiri)",
+        ),
         included: true,
       },
       {
-        label: bi("Team workspace & shared projects", "Workspace tim & proyek bersama"),
+        label: bi(
+          "Team workspace & shared projects",
+          "Workspace tim & proyek bersama",
+        ),
         included: false,
       },
       {
@@ -75,7 +81,10 @@ export const PRICING_TIERS: readonly PricingTier[] = [
         included: false,
       },
       {
-        label: bi("Self-hosted / on-prem deployment", "Deployment self-hosted / on-prem"),
+        label: bi(
+          "Self-hosted / on-prem deployment",
+          "Deployment self-hosted / on-prem",
+        ),
         included: false,
       },
     ],
@@ -140,7 +149,10 @@ export const PRICING_TIERS: readonly PricingTier[] = [
         included: false,
       },
       {
-        label: bi("Self-hosted / on-prem deployment", "Deployment self-hosted / on-prem"),
+        label: bi(
+          "Self-hosted / on-prem deployment",
+          "Deployment self-hosted / on-prem",
+        ),
         included: false,
       },
     ],
@@ -251,7 +263,10 @@ export const PRICING_MATRIX: readonly MatrixGroup[] = [
     label: "WORKSPACE & OPS",
     rows: [
       {
-        label: bi("Documentation & API reference", "Dokumentasi & referensi API"),
+        label: bi(
+          "Documentation & API reference",
+          "Dokumentasi & referensi API",
+        ),
         values: ["Yes", "Yes", "Yes"],
       },
       {
@@ -267,7 +282,10 @@ export const PRICING_MATRIX: readonly MatrixGroup[] = [
         values: ["Simulator", "1 operator", "Unlimited seats"],
       },
       {
-        label: bi("Status page & incident feed", "Halaman status & feed insiden"),
+        label: bi(
+          "Status page & incident feed",
+          "Halaman status & feed insiden",
+        ),
         values: ["Public", "Public", "Private feed"],
       },
     ],

@@ -73,7 +73,13 @@ export function SiteHeader() {
 
   const otherLocale: Locale = locale === "en" ? "id" : "en";
   const localPath = (pathname ?? "/en").replace(/^\/(en|id)/, "");
-  const navSlugs = ["products", "services", "tools", "workshop", "about"] as const;
+  const navSlugs = [
+    "products",
+    "services",
+    "tools",
+    "workshop",
+    "about",
+  ] as const;
   function rememberLocale(next: Locale) {
     document.cookie = `avatar_locale=${next}; path=/; max-age=31536000; SameSite=Lax`;
   }
@@ -180,6 +186,99 @@ export function SiteHeader() {
         href: localizedPath(locale, "contact"),
         group: "CONTACT",
         keywords: ["contact", "kontak", "brief", "inquiry", "email"],
+      },
+      {
+        code: "T0",
+        label:
+          locale === "id"
+            ? "Tools — 44 Alat Gratis"
+            : "Tools — 44 free utilities",
+        href: localizedPath(locale, "tools"),
+        group: "UTILITIES",
+        keywords: ["tools", "utilities", "gratis", "free", "alat"],
+      },
+      {
+        code: "T1",
+        label:
+          locale === "id" ? "Blog — Catatan Lapangan" : "Blog — field notes",
+        href: localizedPath(locale, "blog"),
+        group: "READ",
+        keywords: ["blog", "changelog", "catatan", "rilis"],
+      },
+      {
+        code: "T2",
+        label: locale === "id" ? "Dokumentasi" : "Documentation",
+        href: localizedPath(locale, "docs"),
+        group: "READ",
+        keywords: ["docs", "dokumentasi", "guide", "panduan"],
+      },
+      {
+        code: "T3",
+        label: locale === "id" ? "Harga & Paket" : "Pricing & plans",
+        href: localizedPath(locale, "pricing"),
+        group: "READ",
+        keywords: ["pricing", "harga", "paket", "plan"],
+      },
+      {
+        code: "T4",
+        label:
+          locale === "id" ? "Status Sistem (Live)" : "System Status (live)",
+        href: localizedPath(locale, "status"),
+        group: "OPERATIONS",
+        keywords: ["status", "uptime", "incident", "sistem"],
+      },
+      {
+        code: "T5",
+        label: locale === "id" ? "Pusat Bantuan" : "Help Center",
+        href: localizedPath(locale, "help"),
+        group: "SUPPORT",
+        keywords: ["help", "bantuan", "faq", "support"],
+      },
+      {
+        code: "T6",
+        label: locale === "id" ? "Komunitas" : "Community",
+        href: localizedPath(locale, "community"),
+        group: "SUPPORT",
+        keywords: ["community", "komunitas", "github", "brief"],
+      },
+      {
+        code: "T7",
+        label: locale === "id" ? "Integrasi" : "Integrations",
+        href: localizedPath(locale, "integrations"),
+        group: "PRODUCT",
+        keywords: ["integrations", "integrasi", "mikrotik", "qris", "webhook"],
+      },
+      {
+        code: "T8",
+        label:
+          locale === "id" ? "Onboarding (Checklist)" : "Onboarding (checklist)",
+        href: localizedPath(locale, "onboarding"),
+        group: "HANDBOOK",
+        keywords: ["onboarding", "mulai", "setup", "langkah"],
+      },
+      {
+        code: "T9",
+        label: locale === "id" ? "Dokumen API" : "API Docs",
+        href: localizedPath(locale, "api-docs"),
+        group: "OPERATIONS",
+        keywords: ["api", "docs", "endpoint", "calo", "openai"],
+      },
+      {
+        code: "TB",
+        label:
+          locale === "id"
+            ? "Dasbor — Ringkasan Sistem"
+            : "Dashboard — system overview",
+        href: localizedPath(locale, "dashboard"),
+        group: "OPERATIONS",
+        keywords: ["dashboard", "dasbor", "ringkasan", "overview"],
+      },
+      {
+        code: "TC",
+        label: locale === "id" ? "Pengaturan (Lokal)" : "Settings (local)",
+        href: localizedPath(locale, "settings"),
+        group: "OPERATIONS",
+        keywords: ["settings", "pengaturan", "preferensi", "theme"],
       },
       {
         code: "AD",
@@ -518,8 +617,10 @@ export function SiteFooter() {
           <span>AVATAR.NET.ID</span>
         </div>
         <address className="footer-collab-address">
-          Ruko Grand Galaxy City Blok RRG 5 No.87<br />
-          Jakasetia, Bekasi Selatan, Kota Bekasi, Jawa Barat 17147<br />
+          Ruko Grand Galaxy City Blok RRG 5 No.87
+          <br />
+          Jakasetia, Bekasi Selatan, Kota Bekasi, Jawa Barat 17147
+          <br />
           Indonesia
         </address>
         <span className="footer-collab-meta">{t.built}</span>
@@ -543,12 +644,34 @@ export function SiteFooter() {
           </button>
           <Link href={localizedPath(locale, "products")}>{t.products}</Link>
           <Link href={localizedPath(locale, "services")}>{t.services}</Link>
-          <Link href={localizedPath(locale, "workshop")}>
-            {locale === "id" ? "LOKAKARYA" : "WORKSHOP"}
+          <Link href={localizedPath(locale, "tools")}>
+            {locale === "id" ? "TOOLS" : "TOOLS"}
+          </Link>
+          <Link href={localizedPath(locale, "blog")}>BLOG</Link>
+          <Link href={localizedPath(locale, "docs")}>
+            {locale === "id" ? "DOKS" : "DOCS"}
+          </Link>
+          <Link href={localizedPath(locale, "pricing")}>
+            {locale === "id" ? "HARGA" : "PRICING"}
+          </Link>
+          <Link href={localizedPath(locale, "status")}>
+            {locale === "id" ? "STATUS" : "STATUS"}
+          </Link>
+          <Link href={localizedPath(locale, "help")}>
+            {locale === "id" ? "BANTUAN" : "HELP"}
+          </Link>
+          <Link href={localizedPath(locale, "integrations")}>
+            {locale === "id" ? "INTEGRASI" : "INTEGRATIONS"}
+          </Link>
+          <Link href={localizedPath(locale, "api-docs")}>
+            {locale === "id" ? "API" : "API"}
           </Link>
           <Link href={localizedPath(locale, "about")}>{t.about}</Link>
-          <Link href={localizedPath(locale, "about#asset-pack")}>
-            {locale === "id" ? "PAKET PNG" : "PNG PACK"}
+          <Link href={localizedPath(locale, "legal/privacy")}>
+            {locale === "id" ? "PRIVASI" : "PRIVACY"}
+          </Link>
+          <Link href={localizedPath(locale, "legal/terms")}>
+            {locale === "id" ? "KETENTUAN" : "TERMS"}
           </Link>
         </div>
       </div>

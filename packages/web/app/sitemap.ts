@@ -16,6 +16,20 @@ const routes = [
   "workshop",
   "about",
   "contact",
+  "tools",
+  "blog",
+  "docs",
+  "pricing",
+  "status",
+  "help",
+  "community",
+  "integrations",
+  "onboarding",
+  "api-docs",
+  "dashboard",
+  "settings",
+  "legal/privacy",
+  "legal/terms",
 ] as const;
 
 export default function sitemap(): MetadataRoute.Sitemap {

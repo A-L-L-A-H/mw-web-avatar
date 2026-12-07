@@ -1,0 +1,465 @@
+/* Live chat AI widget — floating CALO assistant. Matches the 06°S workshop
+   language: hairline borders, zero radius, Sang Saka Merah accent, mono labels. */
+
+.lc-root {
+  --lc-merah: #ce1126;
+  --lc-ink: #26262a;
+  --lc-paper: #faf9f7;
+  --lc-line: #e4e0d8;
+  --lc-muted: #6b6f76;
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+  font-family: var(--font-ibm-sans), "IBM Plex Sans", sans-serif;
+}
+
+[data-theme="dark"] .lc-root {
+  --lc-ink: #ece9e2;
+  --lc-paper: #17181b;
+  --lc-line: #2a2c31;
+  --lc-muted: #9aa0a8;
+}
+
+/* ---- Launcher ---- */
+.lc-launcher {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 18px 12px 14px;
+  background: var(--lc-ink);
+  color: var(--lc-paper);
+  border: 1px solid var(--lc-ink);
+  border-radius: 0;
+  cursor: pointer;
+  font:
+    700 11.5px var(--font-ibm-mono, "IBM Plex Mono"),
+    monospace;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transition:
+    background 0.16s ease,
+    color 0.16s ease,
+    transform 0.16s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.16s ease;
+  box-shadow: 0 0 0 0 transparent;
+}
+
+.lc-launcher:hover {
+  background: var(--lc-merah);
+  border-color: var(--lc-merah);
+  color: #fff;
+  transform: translateY(-2px);
+  box-shadow: 4px 4px 0 0 color-mix(in srgb, var(--lc-merah) 30%, transparent);
+}
+
+.lc-launcher:focus-visible {
+  outline: 2px solid var(--lc-merah);
+  outline-offset: 2px;
+}
+
+.lc-launcher-icon {
+  display: inline-flex;
+  width: 18px;
+  height: 18px;
+  align-items: center;
+  justify-content: center;
+}
+
+.lc-launcher-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--lc-merah);
+  flex: none;
+}
+
+.lc-launcher:hover .lc-launcher-dot {
+  background: #fff;
+}
+
+.lc-badge {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--lc-merah);
+  color: #fff;
+  border-radius: 999px;
+  font:
+    700 10px var(--font-ibm-mono, "IBM Plex Mono"),
+    monospace;
+  line-height: 1;
+}
+
+/* ---- Panel ---- */
+.lc-panel {
+  width: min(400px, calc(100vw - 36px));
+  max-height: min(620px, calc(100vh - 96px));
+  display: flex;
+  flex-direction: column;
+  background: var(--lc-paper);
+  border: 1px solid var(--lc-line);
+  box-shadow:
+    0 0 0 1px rgba(38, 38, 42, 0.04),
+    0 18px 48px -12px rgba(38, 38, 42, 0.28);
+  overflow: hidden;
+}
+
+.lc-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--lc-ink);
+  color: var(--lc-paper);
+}
+
+.lc-panel-title {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.lc-panel-title b {
+  font:
+    800 13px var(--font-barlow, "Barlow Condensed"),
+    sans-serif;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1.1;
+}
+
+.lc-panel-title span {
+  font:
+    500 9.5px var(--font-ibm-mono, "IBM Plex Mono"),
+    monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.7;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lc-panel-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--lc-paper) 30%, transparent);
+  color: var(--lc-paper);
+  cursor: pointer;
+}
+
+.lc-panel-close:hover {
+  background: color-mix(in srgb, var(--lc-paper) 14%, transparent);
+}
+
+.lc-panel-close:focus-visible {
+  outline: 2px solid var(--lc-merah);
+  outline-offset: 1px;
+}
+
+/* ---- Persona strip ---- */
+.lc-personas {
+  display: flex;
+  gap: 6px;
+  padding: 8px 10px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--lc-line);
+  background: color-mix(in srgb, var(--lc-paper) 92%, transparent);
+}
+
+.lc-persona {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  flex: none;
+  background: transparent;
+  border: 1px solid var(--lc-line);
+  color: var(--lc-muted);
+  cursor: pointer;
+  font:
+    600 10px var(--font-ibm-mono, "IBM Plex Mono"),
+    monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border-radius: 0;
+  transition:
+    border-color 0.14s ease,
+    color 0.14s ease,
+    background 0.14s ease;
+}
+
+.lc-persona:hover {
+  border-color: var(--lc-ink);
+  color: var(--lc-ink);
+}
+
+.lc-persona.is-active {
+  background: var(--lc-merah);
+  border-color: var(--lc-merah);
+  color: #fff;
+}
+
+.lc-persona:focus-visible {
+  outline: 2px solid var(--lc-merah);
+  outline-offset: 1px;
+}
+
+/* ---- Log ---- */
+.lc-log {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  scroll-behavior: smooth;
+}
+
+.lc-welcome {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border: 1px dashed var(--lc-line);
+  color: var(--lc-muted);
+}
+
+.lc-welcome b {
+  font:
+    800 12px var(--font-barlow, "Barlow Condensed"),
+    sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--lc-ink);
+}
+
+.lc-welcome p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.lc-msg {
+  display: flex;
+  flex-direction: column;
+  max-width: 92%;
+}
+
+.lc-msg--user {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+
+.lc-msg--bot {
+  align-self: flex-start;
+  align-items: flex-start;
+}
+
+.lc-msg-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 3px;
+  font:
+    600 9px var(--font-ibm-mono, "IBM Plex Mono"),
+    monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--lc-muted);
+}
+
+.lc-msg-meta b {
+  color: var(--lc-merah);
+  font-weight: 700;
+}
+
+.lc-msg-bubble {
+  padding: 9px 12px;
+  border: 1px solid var(--lc-line);
+  font-size: 13.5px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.lc-msg--user .lc-msg-bubble {
+  background: var(--lc-ink);
+  border-color: var(--lc-ink);
+  color: var(--lc-paper);
+}
+
+.lc-msg--bot .lc-msg-bubble {
+  background: color-mix(in srgb, var(--lc-paper) 96%, #fff);
+}
+
+.lc-msg--bot.is-typing .lc-msg-bubble {
+  color: var(--lc-muted);
+  animation: lc-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes lc-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.lc-msg-actions {
+  display: inline-flex;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.lc-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 7px;
+  background: transparent;
+  border: 1px solid var(--lc-line);
+  color: var(--lc-muted);
+  cursor: pointer;
+  font:
+    600 9px var(--font-ibm-mono, "IBM Plex Mono"),
+    monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.lc-copy:hover {
+  color: var(--lc-ink);
+  border-color: var(--lc-ink);
+}
+
+.lc-copy:focus-visible {
+  outline: 2px solid var(--lc-merah);
+  outline-offset: 1px;
+}
+
+.lc-copy.is-copied {
+  color: #0f7a3d;
+  border-color: #0f7a3d;
+}
+
+/* ---- Composer ---- */
+.lc-composer {
+  display: flex;
+  gap: 8px;
+  padding: 10px;
+  border-top: 1px solid var(--lc-line);
+  background: color-mix(in srgb, var(--lc-paper) 92%, transparent);
+}
+
+.lc-input {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 11px;
+  background: var(--lc-paper);
+  border: 1px solid var(--lc-line);
+  color: var(--lc-ink);
+  font:
+    400 13.5px var(--font-ibm-sans, "IBM Plex Sans"),
+    sans-serif;
+  border-radius: 0;
+  resize: none;
+  max-height: 110px;
+}
+
+.lc-input:focus {
+  outline: none;
+  border-color: var(--lc-merah);
+  box-shadow: 0 0 0 1px var(--lc-merah);
+}
+
+.lc-input::placeholder {
+  color: var(--lc-muted);
+}
+
+.lc-send {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  flex: none;
+  align-self: flex-end;
+  background: var(--lc-merah);
+  border: 1px solid var(--lc-merah);
+  color: #fff;
+  cursor: pointer;
+  transition:
+    background 0.14s ease,
+    transform 0.14s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.lc-send:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: #a60d1f;
+  border-color: #a60d1f;
+}
+
+.lc-send:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.lc-send:focus-visible {
+  outline: 2px solid var(--lc-ink);
+  outline-offset: 1px;
+}
+
+.lc-composer-foot {
+  padding: 0 12px 9px;
+  font:
+    500 9.5px var(--font-ibm-mono, "IBM Plex Mono"),
+    monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--lc-muted);
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  background: color-mix(in srgb, var(--lc-paper) 92%, transparent);
+}
+
+.lc-kbd {
+  border: 1px solid var(--lc-line);
+  border-bottom-width: 2px;
+  padding: 0 4px;
+  font:
+    600 9px var(--font-ibm-mono, "IBM Plex Mono"),
+    monospace;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lc-launcher,
+  .lc-msg--bot.is-typing .lc-msg-bubble {
+    animation: none;
+    transition: none;
+  }
+}

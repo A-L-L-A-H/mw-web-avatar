@@ -29,16 +29,17 @@ export function Reveal({
   amount?: number;
 }) {
   const reduced = useReducedMotion();
-  const Tag = motion[as] as (
-    props: HTMLMotionProps<"div">,
-  ) => JSX.Element;
+  const Tag = motion[as] as (props: HTMLMotionProps<"div">) => JSX.Element;
 
   if (reduced) {
     const Plain = as;
     return <Plain className={className}>{children}</Plain>;
   }
 
-  const offsets: Record<RevealVariant, { x?: number; y?: number; scale?: number }> = {
+  const offsets: Record<
+    RevealVariant,
+    { x?: number; y?: number; scale?: number }
+  > = {
     up: { y: 26 },
     left: { x: -26 },
     right: { x: 26 },
@@ -78,7 +79,10 @@ export function RevealGroup({
   const reduced = useReducedMotion();
   if (reduced) return <div className={className}>{children}</div>;
 
-  const offsets: Record<RevealVariant, { x?: number; y?: number; scale?: number }> = {
+  const offsets: Record<
+    RevealVariant,
+    { x?: number; y?: number; scale?: number }
+  > = {
     up: { y: 22 },
     left: { x: -22 },
     right: { x: 22 },

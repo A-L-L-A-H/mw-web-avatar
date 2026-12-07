@@ -4,9 +4,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { AvatarSectionKicker } from "@moonwitness/ui/components/avatar-primitives";
-import {
-  KineticPrincipleRibbon,
-} from "@/components/brand/avatar-motion";
+import { KineticPrincipleRibbon } from "@/components/brand/avatar-motion";
 import {
   RadarSchematic,
   SplitAMonolith,

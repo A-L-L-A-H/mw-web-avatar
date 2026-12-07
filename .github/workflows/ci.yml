@@ -1,0 +1,87 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Quality Gate
+    runs-on: [self-hosted, Linux, X64, default]
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.5"
+      - name: Install
+        run: bun install --frozen-lockfile
+      - name: Format check
+        run: bun run format:check
+      - name: Lint
+        run: bun run lint
+      - name: Typecheck
+        run: bun run typecheck
+
+  test:
+    name: Tests
+    runs-on: [self-hosted, Linux, X64, default]
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.5"
+      - name: Install
+        run: bun install --frozen-lockfile
+      - name: Build UI
+        run: bun run ui:build
+      - name: Build Web
+        run: bun run build
+      - name: Unit Tests
+        run: bun run test
+
+  docker:
+    name: Docker Build
+    runs-on: [self-hosted, Linux, X64, default]
+    timeout-minutes: 20
+    needs: [quality, test]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Docker Image
+        run: docker build -t mw-web-avatar:${{ github.sha }} .
+      - name: Healthcheck Test
+        run: |
+          docker run -d --name test-app -p 3001:3001 mw-web-avatar:${{ github.sha }}
+          sleep 10
+          if curl -f http://localhost:3001/api/health; then
+            echo "Healthcheck passed"
+          else
+            docker logs test-app
+            exit 1
+          fi
+          docker stop test-app
+          docker rm test-app
+
+  ci-gate:
+    name: CI Gate
+    runs-on: [self-hosted, Linux, X64, default]
+    timeout-minutes: 2
+    needs: [quality, test, docker]
+    if: always()
+    steps:
+      - name: Check all jobs passed
+        run: |
+          for result in "${{ needs.quality.result }}" "${{ needs.test.result }}" "${{ needs.docker.result }}"; do
+            if [[ "$result" != "success" ]]; then
+              echo "Job failed: $result"
+              exit 1
+            fi
+          done
+          echo "All CI gates passed"

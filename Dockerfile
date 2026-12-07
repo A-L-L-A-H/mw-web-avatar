@@ -3,7 +3,6 @@ FROM oven/bun:1.4.5-alpine AS deps
 WORKDIR /app
 COPY package.json bun.lock ./
 COPY packages/avatar-db/package.json ./packages/avatar-db/
-COPY packages/avatar-ui/package.json ./packages/avatar-ui/
 COPY packages/web/package.json ./packages/web/
 RUN bun install --frozen-lockfile
 
@@ -12,7 +11,7 @@ FROM oven/bun:1.4.5-alpine AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-RUN bun run ui:build && bun run build
+RUN bun run build
 
 # Stage 3: Production image
 FROM oven/bun:1.4.5-alpine AS runner

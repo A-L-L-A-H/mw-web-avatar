@@ -1,0 +1,235 @@
+/**
+ * AVATAR Design System CSS Custom Properties
+ * Auto-generated from lib/design-system/tokens.ts
+ * Split-A 22°, Sang Saka Merah, Perak Kapur, WIB
+ */
+
+:root {
+  /* Colors — Light Theme (Default) */
+  --color-merah: #CE1126;
+  --color-merah-dark: #A00E1E;
+  --color-merah-light: #FDECEC;
+  --color-merah-border: #B9101C;
+
+  --color-perak: #F5F5F0;
+  --color-perak-dark: #E8E6E0;
+  --color-perak-border: #D4D0C8;
+  --color-perak-muted: #8B8680;
+  --color-perak-ink: #3D3A36;
+
+  --color-obsidian: #0F1012;
+  --color-obsidian-surface: #151619;
+  --color-obsidian-border: #1D1E22;
+  --color-obsidian-muted: #6E6D6C;
+
+  --color-amber: #F59E0B;
+  --color-amber-dark: #B45309;
+  --color-emerald: #10B981;
+  --color-emerald-dark: #059669;
+  --color-violet: #8B5CF6;
+  --color-violet-dark: #7C3AED;
+  --color-cyan: #06B6D4;
+  --color-cyan-dark: #0891B2;
+
+  --color-success: #10B981;
+  --color-warning: #F59E0B;
+  --color-error: #CE1126;
+  --color-info: #06B6D4;
+
+  /* Semantic color mappings (light theme) */
+  --color-primary: var(--color-merah);
+  --color-primary-hover: var(--color-merah-dark);
+  --color-primary-light: var(--color-merah-light);
+  --color-primary-border: var(--color-merah-border);
+
+  --color-surface: var(--color-perak);
+  --color-surface-hover: var(--color-perak-dark);
+  --color-border: var(--color-perak-border);
+  --color-muted: var(--color-perak-muted);
+  --color-ink: var(--color-perak-ink);
+
+  --color-background: var(--color-perak);
+  --color-foreground: var(--color-perak-ink);
+
+  /* Typography */
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --font-sans-condensed: "IBM Plex Sans Condensed", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-display: "IBM Plex Sans Condensed", system-ui, -apple-system, sans-serif;
+
+  /* Fluid Type Scale (--text-* so family tokens are never clobbered) */
+  --text-display: clamp(48px, 8vw, 96px);
+  --text-h1: clamp(36px, 5vw, 64px);
+  --text-h2: clamp(28px, 4vw, 48px);
+  --text-h3: clamp(22px, 3vw, 36px);
+  --text-h4: clamp(20px, 2.5vw, 32px);
+  --text-body: 16px;
+  --text-body-lg: clamp(18px, 3vw, 24px);
+  --text-body-sm: 14px;
+  --text-body-xs: 13px;
+  --text-mono: 13px;
+  --text-mono-sm: 11px;
+  --text-label: 11px;
+  --text-label-lg: 13px;
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-fluid-sm: clamp(12px, 2vw, 24px);
+  --space-fluid-md: clamp(24px, 4vw, 48px);
+  --space-fluid-lg: clamp(48px, 8vw, 96px);
+
+  /* Border Radius */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 9999px;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --shadow-merah: 0 0 0 1px #CE1126, 0 8px 24px -4px rgb(206 17 38 / 0.35);
+
+  /* Z-Index */
+  --z-hide: -1;
+  --z-base: 0;
+  --z-docked: 10;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-modal: 300;
+  --z-popover: 400;
+  --z-tooltip: 500;
+  --z-toast: 600;
+  --z-overlay: 1000;
+
+  /* Transitions */
+  --motion-shutter: all 240ms cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-route: transform 380ms cubic-bezier(0.76, 0, 0.24, 1);
+  --motion-smooth: all 260ms cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Split-A 22° signature */
+  --split-angle: -22deg;
+}
+
+/* Dark Theme */
+[data-theme="dark"] {
+  --color-merah: #CE1126;
+  --color-merah-dark: #E53E3E;
+  --color-merah-light: #2D0A0C;
+  --color-merah-border: #E53E3E;
+
+  --color-perak: #1D1E22;
+  --color-perak-dark: #2D2E36;
+  --color-perak-border: #2D2E36;
+  --color-perak-muted: #6E6D6C;
+  --color-perak-ink: #F5F5F0;
+
+  --color-obsidian: #F5F5F0;
+  --color-obsidian-surface: #E8E6E0;
+  --color-obsidian-border: #D4D0C8;
+  --color-obsidian-muted: #8B8680;
+
+  /* Semantic mappings (dark theme) */
+  --color-primary: var(--color-merah);
+  --color-primary-hover: #E53E3E;
+  --color-primary-light: #2D0A0C;
+  --color-primary-border: #E53E3E;
+
+  --color-surface: var(--color-obsidian-surface);
+  --color-surface-hover: var(--color-obsidian-border);
+  --color-border: var(--color-obsidian-border);
+  --color-muted: var(--color-obsidian-muted);
+  --color-ink: var(--color-perak);
+
+  --color-background: var(--color-obsidian);
+  --color-foreground: var(--color-perak);
+}
+
+/* Utility classes for direct use */
+.text-merah { color: var(--color-merah); }
+.text-merah-dark { color: var(--color-merah-dark); }
+.text-merah-light { color: var(--color-merah-light); }
+.bg-merah { background-color: var(--color-merah); }
+.bg-merah-light { background-color: var(--color-merah-light); }
+.border-merah { border-color: var(--color-merah-border); }
+
+.text-perak { color: var(--color-perak); }
+.text-perak-dark { color: var(--color-perak-dark); }
+.bg-perak { background-color: var(--color-perak); }
+.bg-perak-dark { background-color: var(--color-perak-dark); }
+
+.text-obsidian { color: var(--color-obsidian); }
+.bg-obsidian { background-color: var(--color-obsidian); }
+.bg-obsidian-surface { background-color: var(--color-obsidian-surface); }
+
+.text-emerald { color: var(--color-emerald); }
+.text-amber { color: var(--color-amber); }
+.text-violet { color: var(--color-violet); }
+.text-cyan { color: var(--color-cyan); }
+
+.bg-merah-shadow { box-shadow: var(--shadow-merah); }
+
+.split-highlight {
+  position: relative;
+  display: inline-block;
+  font-style: normal;
+  color: var(--color-ink);
+  z-index: 1;
+  padding: 0 0.14em 0.04em 0.1em;
+}
+
+.split-highlight::before {
+  content: "";
+  position: absolute;
+  left: -0.05em;
+  right: -0.06em;
+  bottom: 0.02em;
+  height: 0.92em;
+  background: var(--color-merah);
+  transform: skewX(var(--split-angle));
+  z-index: -1;
+}
+
+[data-theme="dark"] .split-highlight {
+  color: var(--color-perak);
+}
+
+[data-theme="dark"] .split-highlight::before {
+  background: var(--color-merah);
+}
+
+.split-slash {
+  display: inline-block;
+  width: 14px;
+  height: 2px;
+  background: var(--color-merah);
+  transform: rotate(-68deg);
+  flex: none;
+}
+
+.merah-dot { color: var(--color-merah); }
+.orange-dot { color: var(--color-amber); }
+
+/* Motion utilities */
+.motion-shutter { transition: var(--motion-shutter); }
+.motion-route { transition: var(--motion-route); }
+.motion-smooth { transition: var(--motion-smooth); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

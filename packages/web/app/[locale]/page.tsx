@@ -6,13 +6,13 @@ import { ArrowUpRight } from "lucide-react";
 import { AvatarSectionKicker } from "@moonwitness/ui/components/avatar-primitives";
 import {
   KineticPrincipleRibbon,
-  LivingHeroHeadline,
 } from "@/components/brand/avatar-motion";
 import {
   RadarSchematic,
   SplitAMonolith,
   WorkshopPlate,
 } from "@/components/brand/split-a-graphics";
+import { DynamicHero } from "@/components/brand/dynamic-hero";
 import { locales, localizedPath, messages, type Locale } from "@/lib/i18n";
 
 export function generateStaticParams() {
@@ -71,32 +71,7 @@ export default async function HomePage({
 
   return (
     <main id="main-content">
-      <section className={locale === "id" ? "hero hero-id" : "hero"}>
-        <div className="hero-meta">
-          <span>{t.eyebrow}</span>
-          <span>{messages[locale].open}</span>
-        </div>
-        <div className="hero-main">
-          <LivingHeroHeadline lines={t.headline} />
-          <SplitAMonolith locale={locale} />
-        </div>
-        <div className="hero-bottom">
-          <p>{t.sub}</p>
-          <div className="hero-actions">
-            <Link
-              className="button button-dark"
-              href={localizedPath(locale, "products")}
-            >
-              {t.see}
-              <ArrowUpRight size={17} />
-            </Link>
-            <Link className="text-link" href={localizedPath(locale, "contact")}>
-              {t.weird}
-              <ArrowUpRight size={16} />
-            </Link>
-          </div>
-        </div>
-      </section>
+      <DynamicHero locale={locale} />
 
       <KineticPrincipleRibbon
         items={[t.ticker, t.ticker2, t.ticker3, t.ticker4, t.ticker5]}

@@ -242,7 +242,7 @@ export function LiveChat({ locale }: { locale: Locale }) {
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
   const launcherRef = useRef<HTMLButtonElement | null>(null);
   const abortRef = useRef<AbortController | null>(null);
-  const retryRef = useRef<{ prompt: string } | null>(null);
+  const [retryPrompt, setRetryPrompt] = useState<string | null>(null);
 
   const historyFor = useCallback((id: CaloAliasId): ChatMessage[] => {
     try {
@@ -357,8 +357,8 @@ export function LiveChat({ locale }: { locale: Locale }) {
     [persona, persistHistory],
   );
 
-  const handleSend = useCallback(async () => {
-    const clean = draft.trim();
+  const handleSend = useCallback(async (promptOverride?: string) => {
+    const clean = (promptOverride ?? draft).trim();
     if (!clean || sending) return;
     const botId = `a-${Date.now().toString(36)}`;
     const userMsg: ChatMessage = {
@@ -375,12 +375,14 @@ export function LiveChat({ locale }: { locale: Locale }) {
     };
     setDraft("");
     setErrorMsg(null);
+    setRetryPrompt(null);
     setSending(true);
     appendMessage(userMsg);
     appendMessage(botMsg);
 
     const controller = new AbortController();
     abortRef.current = controller;
+    let assembled = "";
 
     try {
       const res = await fetch("/api/calo/v1/chat/completions", {
@@ -412,7 +414,6 @@ export function LiveChat({ locale }: { locale: Locale }) {
       if (!reader) throw new Error(t.error);
       const decoder = new TextDecoder();
       let buffer = "";
-      let assembled = "";
       let finished = false;
       while (!finished) {
         const { value, done } = await reader.read();
@@ -446,9 +447,15 @@ export function LiveChat({ locale }: { locale: Locale }) {
       if (!open) setUnread((prev) => prev + 1);
     } catch (err) {
       const aborted = err instanceof DOMException && err.name === "AbortError";
+      if (assembled) {
+        // Keep whatever streamed before the failure; offer a retry instead of wiping it.
+        patchAssistant(botId, { content: assembled });
+      } else {
+        setMessages((prev) => prev.filter((m) => m.id !== botId));
+      }
       if (!aborted) {
         setErrorMsg(err instanceof Error ? err.message : t.error);
-        setMessages((prev) => prev.filter((m) => m.id !== botId));
+        setRetryPrompt(clean);
       }
     } finally {
       abortRef.current = null;
@@ -464,6 +471,10 @@ export function LiveChat({ locale }: { locale: Locale }) {
     appendMessage,
     patchAssistant,
   ]);
+
+  const handleStop = useCallback(() => {
+    abortRef.current?.abort();
+  }, []);
 
   const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     if (event.key === "Enter" && !event.shiftKey) {
@@ -610,6 +621,18 @@ export function LiveChat({ locale }: { locale: Locale }) {
                     <b>{t.title}</b>
                   </span>
                   <div className="lc-msg-bubble">{errorMsg}</div>
+                  {retryPrompt ? (
+                    <div className="lc-msg-actions">
+                      <button
+                        type="button"
+                        className="lc-copy"
+                        onClick={() => void handleSend(retryPrompt)}
+                        aria-label={t.retry}
+                      >
+                        {t.retry}
+                      </button>
+                    </div>
+                  ) : null}
                 </div>
               ) : null}
             </div>
@@ -629,11 +652,11 @@ export function LiveChat({ locale }: { locale: Locale }) {
               <button
                 type="button"
                 className="lc-send"
-                onClick={() => void handleSend()}
-                disabled={sending || !draft.trim()}
-                aria-label={t.send}
+                onClick={sending ? handleStop : () => void handleSend()}
+                disabled={!sending && !draft.trim()}
+                aria-label={sending ? t.stop : t.send}
               >
-                <Send size={17} />
+                {sending ? <X size={17} /> : <Send size={17} />}
               </button>
             </div>
             <div className="lc-composer-foot">

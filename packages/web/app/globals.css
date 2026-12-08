@@ -6,7 +6,6 @@
 @import "../styles/enterprise.css";
 @import "../styles/tools.css";
 @import "../styles/chat.css";
-@import "../components/ui/ui.css";
 @custom-variant dark (&:where(.dark, .dark *, [data-theme='dark'], [data-theme='dark'] *));
 
 @theme inline {

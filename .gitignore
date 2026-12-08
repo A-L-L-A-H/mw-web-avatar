@@ -47,3 +47,6 @@ coverage/
 *.pem
 .vercel
 .netlify
+
+# Playwright
+test-results/

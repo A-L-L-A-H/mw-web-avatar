@@ -106,7 +106,78 @@ export async function POST(request: NextRequest) {
     }
   }
 
-  if (wantStream) {
+  if (wantStream && process.env.CALO_API_URL) {
+    const streamResult = (await tryCaloGoDaemon(
+      "/v1/chat/completions",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(daemonAuthHeader ? { Authorization: daemonAuthHeader } : {}),
+          ...(daemonKeyHeader ? { "X-Calo-Key": daemonKeyHeader } : {}),
+        },
+        body: JSON.stringify({
+          model,
+          messages: Array.isArray(body.messages) ? body.messages : [],
+          simulate_outage: simulateOutage,
+          stream: true,
+        }),
+      },
+      undefined,
+      15_000,
+    )) as Response | null;
+    if (streamResult) {
+      return new Response(streamResult.body, {
+        status: 200,
+        headers: {
+          ...streamResult.headers,
+          "Content-Type": "text/event-stream; charset=utf-8",
+          "Cache-Control": "no-cache, no-transform",
+          Connection: "keep-alive",
+        },
+      });
+    }
+    // Fall back to local executeCaloStream if daemon fails
+    const fallbackStreamResult = await executeCaloStream(
+      {
+        guestKey,
+        aliasId: model,
+        prompt,
+        simulateOutage,
+      },
+      request.signal,
+    );
+
+    if (!fallbackStreamResult.ok) {
+      return NextResponse.json(
+        {
+          error: {
+            message: fallbackStreamResult.error,
+            type:
+              fallbackStreamResult.status === 429
+                ? "rate_limit_error"
+                : "api_error",
+            code: fallbackStreamResult.code,
+          },
+        },
+        {
+          status: fallbackStreamResult.status,
+          headers: buildCaloHeaders(fallbackStreamResult.quota, {
+            mode: fallbackStreamResult.mode,
+          }),
+        },
+      );
+    }
+    return new Response(fallbackStreamResult.stream, {
+      status: 200,
+      headers: {
+        ...fallbackStreamResult.headers,
+        "Content-Type": "text/event-stream; charset=utf-8",
+        "Cache-Control": "no-cache, no-transform",
+        Connection: "keep-alive",
+      },
+    });
+  } else if (wantStream) {
     const streamResult = await executeCaloStream(
       {
         guestKey,

@@ -2,9 +2,10 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [dev, main]
   pull_request:
-    branches: [main]
+    branches: [dev, main]
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -45,6 +46,22 @@ jobs:
       - name: Unit Tests
         run: bun run test
 
+  e2e:
+    name: E2E Tests
+    runs-on: [self-hosted, linux, X64, default]
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.5"
+      - name: Install
+        run: bun install --frozen-lockfile
+      - name: Install Playwright Chromium
+        run: bunx playwright install chromium
+      - name: Run Playwright E2E
+        run: bunx playwright test e2e/live-chat.spec.ts
+
   docker:
     name: Docker Build
     runs-on: [self-hosted, linux, X64, default]
@@ -58,27 +75,32 @@ jobs:
         run: |
           CONTAINER="avatar-ci-${{ github.run_id }}-${{ github.run_attempt }}"
           docker rm -f "$CONTAINER" 2>/dev/null || true
-          docker run -d --name "$CONTAINER" -p 3001:3001 mw-web-avatar:${{ github.sha }}
-          sleep 10
-          if curl -f http://localhost:3001/api/health; then
-            echo "Healthcheck passed"
-          else
-            docker logs "$CONTAINER"
-            docker rm -f "$CONTAINER"
-            exit 1
-          fi
+          # No host port: query the app inside the container. This avoids collisions and
+          # works even when the Docker daemon is not on the runner host.
+          docker run -d --name "$CONTAINER" mw-web-avatar:${{ github.sha }}
+          for attempt in $(seq 1 45); do
+            if docker exec "$CONTAINER" wget --no-verbose --tries=1 --spider http://127.0.0.1:3001/api/health; then
+              echo "Healthcheck passed after ${attempt} attempt(s)"
+              docker rm -f "$CONTAINER"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Healthcheck failed after 90s of polling" >&2
+          docker logs "$CONTAINER"
           docker rm -f "$CONTAINER"
+          exit 1
 
   ci-gate:
     name: CI Gate
     runs-on: [self-hosted, linux, X64, default]
     timeout-minutes: 2
-    needs: [quality, test, docker]
+    needs: [quality, test, e2e, docker]
     if: always()
     steps:
       - name: Check all jobs passed
         run: |
-          for result in "${{ needs.quality.result }}" "${{ needs.test.result }}" "${{ needs.docker.result }}"; do
+          for result in "${{ needs.quality.result }}" "${{ needs.test.result }}" "${{ needs.e2e.result }}" "${{ needs.docker.result }}"; do
             if [[ "$result" != "success" ]]; then
               echo "Job failed: $result"
               exit 1

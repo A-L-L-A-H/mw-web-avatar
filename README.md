@@ -54,6 +54,13 @@ Optional:
 - `RADAR_API_URL` — enables live RADAR workbench mode
 - `NEXT_PUBLIC_CALO_API_URL` — CALO gateway for playground
 
+### CALO daemon bridge (server-side)
+
+`CALO_API_URL` and `CALO_API_TOKEN` are read only by the server-side daemon
+bridge; never expose them to the browser or prefix them with `NEXT_PUBLIC_`.
+Set them only when the bridge must talk to a CALO gateway. Leaving
+`CALO_API_URL` empty keeps today's Gemini-direct behaviour.
+
 ### Admin authentication
 
 Admin sign-in goes through mw-identity by default. Set `IDENTITY_JWKS_URL` to
@@ -75,6 +82,7 @@ mw-web-avatar/
 ├── docker-compose.prd.yml       # Coolify Docker Compose deployment
 ├── .env.example                 # Environment template
 └── README.md
+```
 
 ## Deployment
 

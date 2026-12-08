@@ -1,4 +1,5 @@
 import { GoogleGenAI, ThinkingLevel } from "@google/genai";
+import { isCaloDaemonConfigured, tryCaloGoDaemon } from "./calo-daemon-bridge";
 import {
   buildSimulatedCaloReply,
   CALO_ALIASES,
@@ -43,6 +44,8 @@ function parsePositiveInt(raw: string | undefined, fallback: number): number {
 }
 
 function getUsableUpstreamApiKey(): string {
+  // Legacy Gemini-direct path is gated behind explicit opt-in; CALO engine is the standard path
+  if (process.env.CALO_ALLOW_LEGACY_GEMINI_DIRECT !== "1") return "";
   const raw = (process.env.GEMINI_API_KEY || "").trim();
   if (!raw) return "";
   // Ignore common placeholder values so unconfigured environments enter transparent preview mode cleanly
@@ -92,7 +95,7 @@ export function getCaloStore(): CaloRuntimeStore {
 }
 
 export function getActiveCaloMode(): CaloMode {
-  if (getUsableUpstreamApiKey()) {
+  if (isCaloDaemonConfigured() || getUsableUpstreamApiKey()) {
     return "moe-live";
   }
   return "moe-preview";
@@ -356,6 +359,100 @@ export async function executeCaloCompletion(
 
   const { startedAt, store, guestKey, prompt, promptTokens, locale, alias } =
     gated;
+
+  if (isCaloDaemonConfigured()) {
+    const failover = Boolean(input.simulateOutage) || !store.circuitBreaker.canAttempt(alias.moeLaneId);
+    const publicLane = failover ? alias.moeFallbackLaneId : alias.moeLaneId;
+    const daemonRes = await tryCaloGoDaemon(
+      "/v1/chat/completions",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: alias.id,
+          messages: [
+            { role: "system", content: alias.systemInstruction },
+            { role: "user", content: prompt },
+          ],
+          stream: false,
+          ...(input.simulateOutage ? { simulate_outage: true } : {}),
+        }),
+      },
+      undefined,
+      15_000,
+    );
+    if (daemonRes && daemonRes.ok) {
+      const payload = (await daemonRes.json().catch(() => null)) as {
+        id?: string;
+        choices?: Array<{ message?: { content?: string } }>;
+      } | null;
+      const content = sanitizeCaloOutput(
+        (payload?.choices?.[0]?.message?.content || "").trim(),
+      );
+      if (content) {
+        store.circuitBreaker.recordSuccess(publicLane);
+        const latencyMs = Math.max(1, Date.now() - startedAt);
+        const completionTokens = estimateTokens(content);
+        const updatedQuota = store.limiter.recordActualTokens(
+          guestKey,
+          promptTokens + completionTokens,
+        );
+        const trace = recordCaloTrace({
+          alias: alias.id,
+          upstreamModel: publicLane,
+          mode: "moe-live",
+          failover,
+          status: 200,
+          latencyMs,
+          estimatedTokens: promptTokens + completionTokens,
+          keyPrefix: maskGuestKey(guestKey),
+          promptPreview: redactTracePreview(promptTokens, 200),
+        });
+        return {
+          ok: true,
+          status: 200,
+          id: payload?.id || `chatcmpl-${trace.id}`,
+          created: Math.floor(Date.now() / 1000),
+          alias,
+          upstreamModel: publicLane,
+          mode: "moe-live",
+          failover,
+          latencyMs,
+          content,
+          promptTokens,
+          completionTokens,
+          quota: updatedQuota,
+          trace,
+        };
+      }
+    }
+    store.circuitBreaker.recordFailure(publicLane);
+    const refundedQuota = store.limiter.refund(guestKey);
+    recordCaloTrace({
+      alias: alias.id,
+      upstreamModel: publicLane,
+      mode: "moe-live",
+      failover,
+      status: 502,
+      latencyMs: Math.max(1, Date.now() - startedAt),
+      estimatedTokens: 0,
+      keyPrefix: maskGuestKey(guestKey),
+      promptPreview: redactTracePreview(promptTokens, 502),
+    });
+    return {
+      ok: false,
+      status: 502,
+      code: "moe_lane_error",
+      error: sanitizeCaloOutput(
+        locale === "id"
+          ? `Jalur engine CALO (${publicLane}) sedang padat. Kuota kamu sudah dikembalikan otomatis—coba lagi sebentar.`
+          : `CALO engine lane (${publicLane}) is temporarily busy. Your quota was refunded—please retry shortly.`,
+      ),
+      mode: "moe-live",
+      quota: refundedQuota,
+    };
+  }
+
   const apiKey = getUsableUpstreamApiKey();
 
   if (apiKey) {
@@ -575,6 +672,68 @@ export async function executeCaloStream(
   const initialLane = initialFailover
     ? alias.moeFallbackLaneId
     : alias.moeLaneId;
+
+  if (isCaloDaemonConfigured()) {
+    const daemonRes = await tryCaloGoDaemon(
+      "/v1/chat/completions",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "text/event-stream",
+        },
+        body: JSON.stringify({
+          model: alias.id,
+          messages: [
+            { role: "system", content: alias.systemInstruction },
+            { role: "user", content: prompt },
+          ],
+          stream: true,
+          ...(input.simulateOutage ? { simulate_outage: true } : {}),
+        }),
+      },
+      undefined,
+      15_000,
+    );
+    if (daemonRes && daemonRes.ok && daemonRes.body) {
+      store.circuitBreaker.recordSuccess(initialLane);
+      recordCaloTrace({
+        alias: alias.id,
+        upstreamModel: initialLane,
+        mode: "moe-live",
+        failover: initialFailover,
+        status: 200,
+        latencyMs: Math.max(1, Date.now() - startedAt),
+        estimatedTokens: promptTokens,
+        keyPrefix: maskGuestKey(guestKey),
+        promptPreview: redactTracePreview(promptTokens, 200),
+      });
+      return {
+        ok: true,
+        stream: daemonRes.body,
+        headers: buildCaloHeaders(quota, {
+          alias: alias.id,
+          upstreamModel: initialLane,
+          failover: initialFailover,
+          mode: "moe-live",
+        }),
+      };
+    }
+    store.circuitBreaker.recordFailure(initialLane);
+    const refundedQuota = store.limiter.refund(guestKey);
+    return {
+      ok: false,
+      status: 502,
+      code: "moe_lane_error",
+      error: sanitizeCaloOutput(
+        locale === "id"
+          ? `Jalur streaming CALO (${initialLane}) sedang padat. Kuota dikembalikan—coba lagi sebentar.`
+          : `CALO streaming lane (${initialLane}) is temporarily busy. Quota refunded—please retry shortly.`,
+      ),
+      mode: "moe-live",
+      quota: refundedQuota,
+    };
+  }
 
   if (apiKey) {
     const ai = createUpstreamClient(apiKey);

@@ -14,8 +14,7 @@ const ENV_KEYS = [
 const originalEnv: Record<(typeof ENV_KEYS)[number], string | undefined> = {
   CALO_API_URL: process.env.CALO_API_URL,
   CALO_API_TOKEN: process.env.CALO_API_TOKEN,
-  CALO_ALLOW_LEGACY_GEMINI_DIRECT:
-    process.env.CALO_ALLOW_LEGACY_GEMINI_DIRECT,
+  CALO_ALLOW_LEGACY_GEMINI_DIRECT: process.env.CALO_ALLOW_LEGACY_GEMINI_DIRECT,
   GEMINI_API_KEY: process.env.GEMINI_API_KEY,
 };
 

@@ -361,7 +361,9 @@ export async function executeCaloCompletion(
     gated;
 
   if (isCaloDaemonConfigured()) {
-    const failover = Boolean(input.simulateOutage) || !store.circuitBreaker.canAttempt(alias.moeLaneId);
+    const failover =
+      Boolean(input.simulateOutage) ||
+      !store.circuitBreaker.canAttempt(alias.moeLaneId);
     const publicLane = failover ? alias.moeFallbackLaneId : alias.moeLaneId;
     const daemonRes = await tryCaloGoDaemon(
       "/v1/chat/completions",

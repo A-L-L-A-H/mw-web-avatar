@@ -357,120 +357,115 @@ export function LiveChat({ locale }: { locale: Locale }) {
     [persona, persistHistory],
   );
 
-  const handleSend = useCallback(async (promptOverride?: string) => {
-    const clean = (promptOverride ?? draft).trim();
-    if (!clean || sending) return;
-    const botId = `a-${Date.now().toString(36)}`;
-    const userMsg: ChatMessage = {
-      id: `u-${Date.now().toString(36)}`,
-      role: "user",
-      content: clean,
-      at: Date.now(),
-    };
-    const botMsg: ChatMessage = {
-      id: botId,
-      role: "assistant",
-      content: "",
-      at: Date.now(),
-    };
-    setDraft("");
-    setErrorMsg(null);
-    setRetryPrompt(null);
-    setSending(true);
-    appendMessage(userMsg);
-    appendMessage(botMsg);
+  const handleSend = useCallback(
+    async (promptOverride?: string) => {
+      const clean = (promptOverride ?? draft).trim();
+      if (!clean || sending) return;
+      const botId = `a-${Date.now().toString(36)}`;
+      const userMsg: ChatMessage = {
+        id: `u-${Date.now().toString(36)}`,
+        role: "user",
+        content: clean,
+        at: Date.now(),
+      };
+      const botMsg: ChatMessage = {
+        id: botId,
+        role: "assistant",
+        content: "",
+        at: Date.now(),
+      };
+      setDraft("");
+      setErrorMsg(null);
+      setRetryPrompt(null);
+      setSending(true);
+      appendMessage(userMsg);
+      appendMessage(botMsg);
 
-    const controller = new AbortController();
-    abortRef.current = controller;
-    let assembled = "";
+      const controller = new AbortController();
+      abortRef.current = controller;
+      let assembled = "";
 
-    try {
-      const res = await fetch("/api/calo/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...(guestKey ? { Authorization: `Bearer ${guestKey}` } : {}),
-        },
-        body: JSON.stringify({
-          model: persona,
-          messages: [{ role: "user", content: clean }],
-          stream: true,
-        }),
-        signal: controller.signal,
-      });
+      try {
+        const res = await fetch("/api/calo/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            ...(guestKey ? { Authorization: `Bearer ${guestKey}` } : {}),
+          },
+          body: JSON.stringify({
+            model: persona,
+            messages: [{ role: "user", content: clean }],
+            stream: true,
+          }),
+          signal: controller.signal,
+        });
 
-      if (!res.ok) {
-        const errData = (await res.json().catch(() => null)) as {
-          error?: { message?: string } | string;
-        } | null;
-        const msg =
-          (typeof errData?.error === "object" && errData.error?.message) ||
-          (typeof errData?.error === "string" ? errData.error : null) ||
-          t.error;
-        throw new Error(msg);
-      }
+        if (!res.ok) {
+          const errData = (await res.json().catch(() => null)) as {
+            error?: { message?: string } | string;
+          } | null;
+          const msg =
+            (typeof errData?.error === "object" && errData.error?.message) ||
+            (typeof errData?.error === "string" ? errData.error : null) ||
+            t.error;
+          throw new Error(msg);
+        }
 
-      const reader = res.body?.getReader();
-      if (!reader) throw new Error(t.error);
-      const decoder = new TextDecoder();
-      let buffer = "";
-      let finished = false;
-      while (!finished) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split("\n");
-        buffer = lines.pop() ?? "";
-        for (const rawLine of lines) {
-          const line = rawLine.trim();
-          if (!line || !line.startsWith("data:")) continue;
-          const payload = line.slice(5).trim();
-          if (payload === "[DONE]") {
-            finished = true;
-            break;
-          }
-          try {
-            const parsed = JSON.parse(payload) as {
-              choices?: Array<{ delta?: { content?: string } }>;
-            };
-            const delta = parsed.choices?.[0]?.delta?.content;
-            if (typeof delta === "string" && delta.length > 0) {
-              assembled += delta;
-              patchAssistant(botId, { content: assembled });
+        const reader = res.body?.getReader();
+        if (!reader) throw new Error(t.error);
+        const decoder = new TextDecoder();
+        let buffer = "";
+        let finished = false;
+        while (!finished) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split("\n");
+          buffer = lines.pop() ?? "";
+          for (const rawLine of lines) {
+            const line = rawLine.trim();
+            if (!line || !line.startsWith("data:")) continue;
+            const payload = line.slice(5).trim();
+            if (payload === "[DONE]") {
+              finished = true;
+              break;
             }
-          } catch {
-            // Keepalive or non-JSON line — ignore.
+            try {
+              const parsed = JSON.parse(payload) as {
+                choices?: Array<{ delta?: { content?: string } }>;
+              };
+              const delta = parsed.choices?.[0]?.delta?.content;
+              if (typeof delta === "string" && delta.length > 0) {
+                assembled += delta;
+                patchAssistant(botId, { content: assembled });
+              }
+            } catch {
+              // Keepalive or non-JSON line — ignore.
+            }
           }
         }
-      }
-      patchAssistant(botId, { content: assembled });
-      if (!open) setUnread((prev) => prev + 1);
-    } catch (err) {
-      const aborted = err instanceof DOMException && err.name === "AbortError";
-      if (assembled) {
-        // Keep whatever streamed before the failure; offer a retry instead of wiping it.
         patchAssistant(botId, { content: assembled });
-      } else {
-        setMessages((prev) => prev.filter((m) => m.id !== botId));
+        if (!open) setUnread((prev) => prev + 1);
+      } catch (err) {
+        const aborted =
+          err instanceof DOMException && err.name === "AbortError";
+        if (assembled) {
+          // Keep whatever streamed before the failure; offer a retry instead of wiping it.
+          patchAssistant(botId, { content: assembled });
+        } else {
+          setMessages((prev) => prev.filter((m) => m.id !== botId));
+        }
+        if (!aborted) {
+          setErrorMsg(err instanceof Error ? err.message : t.error);
+          setRetryPrompt(clean);
+        }
+      } finally {
+        abortRef.current = null;
+        setSending(false);
       }
-      if (!aborted) {
-        setErrorMsg(err instanceof Error ? err.message : t.error);
-        setRetryPrompt(clean);
-      }
-    } finally {
-      abortRef.current = null;
-      setSending(false);
-    }
-  }, [
-    draft,
-    sending,
-    guestKey,
-    persona,
-    open,
-    t,
-    appendMessage,
-    patchAssistant,
-  ]);
+    },
+    [draft, sending, guestKey, persona, open, t, appendMessage, patchAssistant],
+  );
 
   const handleStop = useCallback(() => {
     abortRef.current?.abort();

@@ -98,7 +98,9 @@ function makeJsonResponse(payload: unknown, status = 200): Response {
   });
 }
 
-async function readStreamText(stream: ReadableStream<Uint8Array>): Promise<string> {
+async function readStreamText(
+  stream: ReadableStream<Uint8Array>,
+): Promise<string> {
   const reader = stream.getReader();
   const decoder = new TextDecoder();
   let out = "";
@@ -134,7 +136,10 @@ test("executeCaloCompletion POSTs to /v1/chat/completions via fetch when CALO_AP
     resetCaloStore();
 
     const calls: CapturedDaemonRequest[] = [];
-    globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    globalThis.fetch = (async (
+      input: RequestInfo | URL,
+      init?: RequestInit,
+    ) => {
       calls.push(captureDaemonRequest(input, init));
       return makeJsonResponse({
         id: "chatcmpl-mock-001",
@@ -149,7 +154,10 @@ test("executeCaloCompletion POSTs to /v1/chat/completions via fetch when CALO_AP
     });
 
     assert.equal(calls.length, 1, "daemon fetch must be called exactly once");
-    assert.equal(calls[0].url, "https://calo-daemon.example.test/v1/chat/completions");
+    assert.equal(
+      calls[0].url,
+      "https://calo-daemon.example.test/v1/chat/completions",
+    );
     assert.equal(calls[0].method, "POST");
     assert.equal(calls[0].authorization, "Bearer test-daemon-token-xyz");
 
@@ -190,7 +198,10 @@ test("executeCaloStream POSTs stream:true to /v1/chat/completions and pipes the 
 
     const calls: CapturedDaemonRequest[] = [];
     const encoder = new TextEncoder();
-    globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    globalThis.fetch = (async (
+      input: RequestInfo | URL,
+      init?: RequestInit,
+    ) => {
       calls.push(captureDaemonRequest(input, init));
       const sse = new ReadableStream<Uint8Array>({
         start(controller) {
@@ -216,10 +227,16 @@ test("executeCaloStream POSTs stream:true to /v1/chat/completions and pipes the 
     });
 
     assert.equal(calls.length, 1, "daemon fetch must be called exactly once");
-    assert.equal(calls[0].url, "https://calo-daemon.example.test/v1/chat/completions");
+    assert.equal(
+      calls[0].url,
+      "https://calo-daemon.example.test/v1/chat/completions",
+    );
     assert.equal(calls[0].method, "POST");
     assert.equal(calls[0].accept, "text/event-stream");
-    const parsedBody = JSON.parse(calls[0].body) as { stream: boolean; model: string };
+    const parsedBody = JSON.parse(calls[0].body) as {
+      stream: boolean;
+      model: string;
+    };
     assert.equal(parsedBody.stream, true);
     assert.equal(parsedBody.model, "calo-kilat");
 
@@ -246,7 +263,10 @@ test("daemon 502 response records a circuit-breaker failure and refunds the gues
     resetCaloStore();
 
     globalThis.fetch = (async () =>
-      makeJsonResponse({ error: { message: "upstream lane overloaded" } }, 502)) as typeof fetch;
+      makeJsonResponse(
+        { error: { message: "upstream lane overloaded" } },
+        502,
+      )) as typeof fetch;
 
     const key = "calo-guest-refund001";
     const before = getCaloStore().limiter.inspect(key);
@@ -349,7 +369,10 @@ test("daemon 502 on the streaming lane returns a 502 result with refunded quota"
     resetCaloStore();
 
     globalThis.fetch = (async () =>
-      makeJsonResponse({ error: { message: "stream lane down" } }, 502)) as typeof fetch;
+      makeJsonResponse(
+        { error: { message: "stream lane down" } },
+        502,
+      )) as typeof fetch;
 
     const key = "calo-guest-refund003";
     const before = getCaloStore().limiter.inspect(key);
@@ -391,7 +414,9 @@ test("GEMINI_API_KEY alone never enables Gemini-direct: zero upstream calls, mod
     assert.equal(getActiveCaloMode(), "moe-preview");
 
     globalThis.fetch = (async () => {
-      throw new Error("fetch must not be called without CALO_API_URL / legacy opt-in");
+      throw new Error(
+        "fetch must not be called without CALO_API_URL / legacy opt-in",
+      );
     }) as typeof fetch;
 
     const result = await executeCaloCompletion({

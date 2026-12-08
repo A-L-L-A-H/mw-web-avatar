@@ -154,7 +154,9 @@ export async function POST(request: NextRequest) {
           error: {
             message: fallbackStreamResult.error,
             type:
-              fallbackStreamResult.status === 429 ? "rate_limit_error" : "api_error",
+              fallbackStreamResult.status === 429
+                ? "rate_limit_error"
+                : "api_error",
             code: fallbackStreamResult.code,
           },
         },

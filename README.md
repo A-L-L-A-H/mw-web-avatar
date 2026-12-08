@@ -93,6 +93,7 @@ Coolify Docker Compose resource using the repo's GitHub App source:
 - Domain: `https://avatar.net.id`
 - Service: `avatar-web`, port `3001`, healthcheck `GET /api/health`
 - Inject all `IDENTITY_*`, Firebase and webhook values in the Coolify environment.
+
 ```
 
 ## Deployment (Coolify)
@@ -129,3 +130,4 @@ AVATAR identity: **Split-A** — 22° diagonal cut, Sang Saka Merah (#CE1126) ov
 ## License
 
 Private — AVATAR Systems Workshop. All rights reserved.
+```

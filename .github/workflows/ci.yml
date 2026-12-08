@@ -46,6 +46,22 @@ jobs:
       - name: Unit Tests
         run: bun run test
 
+  e2e:
+    name: E2E Tests
+    runs-on: [self-hosted, linux, X64, default]
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.5"
+      - name: Install
+        run: bun install --frozen-lockfile
+      - name: Install Playwright Chromium
+        run: bunx playwright install chromium
+      - name: Run Playwright E2E
+        run: bunx playwright test e2e/live-chat.spec.ts
+
   docker:
     name: Docker Build
     runs-on: [self-hosted, linux, X64, default]
@@ -79,12 +95,12 @@ jobs:
     name: CI Gate
     runs-on: [self-hosted, linux, X64, default]
     timeout-minutes: 2
-    needs: [quality, test, docker]
+    needs: [quality, test, e2e, docker]
     if: always()
     steps:
       - name: Check all jobs passed
         run: |
-          for result in "${{ needs.quality.result }}" "${{ needs.test.result }}" "${{ needs.docker.result }}"; do
+          for result in "${{ needs.quality.result }}" "${{ needs.test.result }}" "${{ needs.e2e.result }}" "${{ needs.docker.result }}"; do
             if [[ "$result" != "success" ]]; then
               echo "Job failed: $result"
               exit 1

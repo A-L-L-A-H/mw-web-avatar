@@ -9,7 +9,7 @@
     "start": "bun --filter @avatar/web start",
     "lint": "bun --filter @avatar/web lint",
     "typecheck": "bun --filter @avatar/web typecheck",
-    "test": "bun test packages/web/lib packages/avatar-db/src",
+    "test": "bun test packages/web/lib packages/avatar-db/src packages/web/app/api/calo/v1/chat/completions/route.test.ts packages/web/app/api/calo/v1/models/route.test.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },

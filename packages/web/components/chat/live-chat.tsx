@@ -60,6 +60,8 @@ const COPY: Record<
     copied: string;
     thinking: string;
     error: string;
+    retry: string;
+    stop: string;
     tos: string;
   }
 > = {
@@ -79,6 +81,8 @@ const COPY: Record<
     copied: "Copied",
     thinking: "thinking…",
     error: "The lane is busy right now. Try again in a moment.",
+    retry: "Retry",
+    stop: "Stop generating",
     tos: "Free guest lane · rate limited",
   },
   id: {
@@ -97,6 +101,8 @@ const COPY: Record<
     copied: "Tersalin",
     thinking: "mikir…",
     error: "Jalur lagi padat. Coba lagi sebentar lagi.",
+    retry: "Coba lagi",
+    stop: "Hentikan",
     tos: "Jalur tamu gratis · dibatasi",
   },
 };
@@ -234,7 +240,9 @@ export function LiveChat({ locale }: { locale: Locale }) {
 
   const logRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
+  const launcherRef = useRef<HTMLButtonElement | null>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const retryRef = useRef<{ prompt: string } | null>(null);
 
   const historyFor = useCallback((id: CaloAliasId): ChatMessage[] => {
     try {
@@ -301,18 +309,31 @@ export function LiveChat({ locale }: { locale: Locale }) {
     }
   }, [open]);
 
-  // Cmd/Ctrl+K toggles the panel; Escape closes it.
+  // Cmd/Ctrl+K toggles the panel; Escape closes it. Focus is restored to a
+  // stable element so the dialog never strands keyboard focus (no trap).
   useEffect(() => {
+    const restoreFocus = () => launcherRef.current?.focus();
     const onKey = (event: globalThis.KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
-        setOpen((prev) => !prev);
+        setOpen((prev) => {
+          if (prev) restoreFocus();
+          return !prev;
+        });
       }
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") {
+        setOpen((prev) => {
+          if (prev) restoreFocus();
+          return false;
+        });
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
+
+  // Abort the in-flight stream when the widget unmounts.
+  useEffect(() => () => abortRef.current?.abort(), []);
 
   const appendMessage = useCallback(
     (next: ChatMessage) => {

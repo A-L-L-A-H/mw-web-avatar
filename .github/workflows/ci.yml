@@ -59,18 +59,18 @@ jobs:
         run: |
           CONTAINER="avatar-ci-${{ github.run_id }}-${{ github.run_attempt }}"
           docker rm -f "$CONTAINER" 2>/dev/null || true
-          # Ephemeral host port: a cancelled earlier run can still hold 3001 on the shared runner.
-          docker run -d --name "$CONTAINER" -p 127.0.0.1::3001 mw-web-avatar:${{ github.sha }}
-          HOST_PORT="$(docker inspect -f '{{(index (index .NetworkSettings.Ports "3001/tcp") 0).HostPort}}' "$CONTAINER")"
-          for attempt in $(seq 1 30); do
-            if curl -fsS "http://127.0.0.1:${HOST_PORT}/api/health"; then
-              echo "Healthcheck passed after ${attempt} attempt(s) on port ${HOST_PORT}"
+          # No host port: query the app inside the container. This avoids collisions and
+          # works even when the Docker daemon is not on the runner host.
+          docker run -d --name "$CONTAINER" mw-web-avatar:${{ github.sha }}
+          for attempt in $(seq 1 45); do
+            if docker exec "$CONTAINER" wget --no-verbose --tries=1 --spider http://127.0.0.1:3001/api/health; then
+              echo "Healthcheck passed after ${attempt} attempt(s)"
               docker rm -f "$CONTAINER"
               exit 0
             fi
             sleep 2
           done
-          echo "Healthcheck failed after 60s of polling on port ${HOST_PORT}" >&2
+          echo "Healthcheck failed after 90s of polling" >&2
           docker logs "$CONTAINER"
           docker rm -f "$CONTAINER"
           exit 1

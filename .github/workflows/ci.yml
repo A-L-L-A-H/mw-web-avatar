@@ -60,15 +60,19 @@ jobs:
           CONTAINER="avatar-ci-${{ github.run_id }}-${{ github.run_attempt }}"
           docker rm -f "$CONTAINER" 2>/dev/null || true
           docker run -d --name "$CONTAINER" -p 3001:3001 mw-web-avatar:${{ github.sha }}
-          sleep 10
-          if curl -f http://localhost:3001/api/health; then
-            echo "Healthcheck passed"
-          else
-            docker logs "$CONTAINER"
-            docker rm -f "$CONTAINER"
-            exit 1
-          fi
+          # Next.js needs longer than a fixed sleep on cold self-hosted runners; poll instead.
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:3001/api/health; then
+              echo "Healthcheck passed after ${attempt} attempt(s)"
+              docker rm -f "$CONTAINER"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Healthcheck failed after 60s of polling" >&2
+          docker logs "$CONTAINER"
           docker rm -f "$CONTAINER"
+          exit 1
 
   ci-gate:
     name: CI Gate

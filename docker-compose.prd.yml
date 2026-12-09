@@ -10,17 +10,23 @@ services:
     image: mw-web-avatar:prd
     restart: unless-stopped
     init: true
+    mem_limit: 256m
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"
     expose:
       - "3001"
     environment:
       NODE_ENV: production
       PORT: 3001
       HOSTNAME: 0.0.0.0
-      APP_URL: ${APP_URL:-https://avatar.net.id}
+      APP_URL: ${APP_URL:-https://avatar.e-isp.id}
       NEXT_PUBLIC_APP_BASE_PATH: ${NEXT_PUBLIC_APP_BASE_PATH:-}
       RADAR_API_URL: ${RADAR_API_URL:-}
       EISP_API_URL: ${EISP_API_URL:-}
-      NEXT_PUBLIC_CALO_API_URL: ${NEXT_PUBLIC_CALO_API_URL:-https://calo.e-isp.id}
+      NEXT_PUBLIC_CALO_API_URL: ${NEXT_PUBLIC_CALO_API_URL:-https://calo-api.e-isp.id}
       NEXT_PUBLIC_CONTACT_EMAIL: ${NEXT_PUBLIC_CONTACT_EMAIL:-hello@avatar.net.id}
       INQUIRY_WEBHOOK_URL: ${INQUIRY_WEBHOOK_URL:-}
       INQUIRY_WEBHOOK_SECRET: ${INQUIRY_WEBHOOK_SECRET:-}
@@ -35,7 +41,7 @@ services:
       IDENTITY_JWKS_URL: ${IDENTITY_JWKS_URL:-https://identity.apps.e-isp.id/oauth2/jwks}
       IDENTITY_ISSUER: ${IDENTITY_ISSUER:-https://identity.apps.e-isp.id}
       IDENTITY_AUDIENCE: ${IDENTITY_AUDIENCE:-mw-identity}
-      MW_ORCHESTRATOR_API_URL: ${MW_ORCHESTRATOR_API_URL:-https://orchestrator.apps.e-isp.id}
+      MW_ORCHESTRATOR_API_URL: ${MW_ORCHESTRATOR_API_URL:-https://api.e-isp.id}
       IDENTITY_TENANT_CLAIM: ${IDENTITY_TENANT_CLAIM:-tid}
       IDENTITY_SESSION_SECRET: ${IDENTITY_SESSION_SECRET:?IDENTITY_SESSION_SECRET required}
     healthcheck:

@@ -1,0 +1,47 @@
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "04:00"
+    target-branch: "main"
+    labels:
+      - "dependencies"
+      - "portal"
+    commit-message:
+      prefix: "chore(deps): "
+    open-pull-requests-limit: 10
+  - package-ecosystem: "npm"
+    directory: "/packages/web"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "04:15"
+    target-branch: "main"
+    labels:
+      - "dependencies"
+      - "portal"
+    commit-message:
+      prefix: "chore(deps): "
+    open-pull-requests-limit: 10
+    groups:
+      moonwitness-design-system:
+        patterns:
+          - "@moonwitness/ui"
+          - "@moonwitness/assets"
+          - "@moonwitness/design-tokens"
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "04:00"
+    target-branch: "main"
+    labels:
+      - "dependencies"
+      - "portal"
+    commit-message:
+      prefix: "chore(deps): "
+    open-pull-requests-limit: 10

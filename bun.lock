@@ -23,8 +23,8 @@
         "@avatar/db": "workspace:*",
         "@base-ui/react": "^1.5.0",
         "@google/genai": "^3.7.0",
-        "@moonwitness/assets": "14.0.0",
-        "@moonwitness/ui": "14.0.0",
+        "@moonwitness/assets": "^15.1.1",
+        "@moonwitness/ui": "^15.1.1",
         "@vercel/analytics": "1.6.1",
         "class-variance-authority": "^0.7.1",
         "clsx": "^2.1.1",
@@ -33,6 +33,7 @@
         "motion": "^15.0.1",
         "next": "16.4.6",
         "pixelfx": "github:patch-gg/pixelfx",
+        "radix-ui": "^1.8.1",
         "react": "^19",
         "react-dom": "^19",
         "shadcn": "^4.11.0",
@@ -300,9 +301,9 @@
 
     "@modelcontextprotocol/server": ["@modelcontextprotocol/server@2.4.0", "", { "dependencies": { "@modelcontextprotocol/core": "2.4.0", "zod": "^4.2.0" } }, "sha512-rgR9yxSaAJ+bcsi/XroT/S2AfPiIWloXAnrdfYSCms9ivVju0ishu/wW0J21Ho6+ZOR1r7RyeRbjiRuF87ix5Q=="],
 
-    "@moonwitness/assets": ["@moonwitness/assets@14.0.0", "", {}, "sha512-ElFyyM/J8yA8AruvKn6O4irYaviQ/PmL5+LS2HnqwmrkEaJeSO/az5EazewtobRAli/GqVZVwJdiqGJvy973Sg=="],
+    "@moonwitness/assets": ["@moonwitness/assets@15.1.1", "", {}, "sha512-6LPB8WNkCS4FjjSO7d6A2vV+YNd8Vwalnw8CybAVTzkgI+YNqTViTV6ut83j+x211iiFmTR0j6oMSpBzdknoRg=="],
 
-    "@moonwitness/ui": ["@moonwitness/ui@14.0.0", "", { "peerDependencies": { "cmdk": ">=1.1.1", "pixelfx": ">=0.1.0", "radix-ui": ">=1.6.7", "react": ">=18", "react-dom": ">=18", "sonner": ">=2" }, "optionalPeers": ["cmdk", "pixelfx", "sonner"] }, "sha512-TP/nGkte6GnskNzEXaLQwuQA7ZjWU/1HR/oAw7XUYEctLX58lIPSVILcig6yu/VCwA8GhYf8jUcxcilOw1uByQ=="],
+    "@moonwitness/ui": ["@moonwitness/ui@15.1.1", "", { "peerDependencies": { "cmdk": ">=1.1.1", "pixelfx": ">=0.1.0", "radix-ui": ">=1.6.7", "react": ">=18", "react-dom": ">=18", "sonner": ">=2" }, "optionalPeers": ["cmdk", "pixelfx", "sonner"] }, "sha512-h4Gosp7MyDBJsM/J913KF2qtTCj1R1PJ66QH7vQG8iKRLuBouW4ZmA8XN7J58Hheq6mHry2D/ynDLRSIglmYIQ=="],
 
     "@next/env": ["@next/env@16.4.6", "", {}, "sha512-SunBjJ6t+oBtecS3dTjdVuMhUogP5wD/vrGL5EVuQYM1iS4O5ilL51HkiJ3sPjMzRHiCChvr4dbaSJbR7F3lxA=="],
 
